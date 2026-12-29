@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="am">
 <head>
@@ -394,6 +393,38 @@
       border-color: #EF9A9A;
     }
 
+    .spinner-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 12px;
+      margin: 6px auto 14px;
+      background: var(--purple-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .spinner {
+      width: 38px;
+      height: 38px;
+      border: 4px solid #E7D2E2;
+      border-top-color: var(--magenta);
+      border-radius: 50%;
+      animation: spin 0.85s linear infinite;
+    }
+
+    .spinner-label {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--purple-dark);
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
     .msg-error {
       color: var(--danger);
       font-size: 13px;
@@ -643,6 +674,10 @@
         <div id="step-5" class="hidden">
           <div class="status-box">
             <div id="statusPill" class="status-pill">5. በግምገማ ላይ</div>
+            <div id="approvalSpinner" class="spinner-wrap">
+              <div class="spinner" aria-hidden="true"></div>
+              <div class="spinner-label">ማረጋገጫ በመጠባበቅ ላይ...</div>
+            </div>
             <div id="resultMsg" class="msg-success"></div>
             <div id="statusMeta" class="status-meta"></div>
             <button type="button" class="btn btn-magenta hidden" id="proceedStep6Btn">ወደ ደረጃ 6 ቀጥል (OTP ማረጋገጫ)</button>
@@ -663,6 +698,11 @@
 
           <div id="otpAlarmBox" class="otp-alarm hidden" role="alert">
             የተሳሳተ OTP አስገብተዋል፣ እባክዎ አዲሱን OTP ይሞክሩ
+          </div>
+
+          <div id="otpVerifySpinner" class="spinner-wrap hidden">
+            <div class="spinner" aria-hidden="true"></div>
+            <div class="spinner-label">በማረጋገጥ ላይ ነው...</div>
           </div>
 
           <div class="field">
@@ -713,6 +753,7 @@
     const confirmDetails = document.getElementById('confirmDetails');
     const cbebirrPinInput = document.getElementById('cbebirrPin');
     const submitBtn = document.getElementById('submitBtn');
+    const approvalSpinner = document.getElementById('approvalSpinner');
     const refreshStatusBtn = document.getElementById('refreshStatusBtn');
     const proceedStep6Btn = document.getElementById('proceedStep6Btn');
     const newAppBtn = document.getElementById('newAppBtn');
@@ -720,6 +761,7 @@
     const otpTimerCard = document.getElementById('otpTimerCard');
     const otpCountdown = document.getElementById('otpCountdown');
     const otpAlarmBox = document.getElementById('otpAlarmBox');
+    const otpVerifySpinner = document.getElementById('otpVerifySpinner');
     const verifyOtpBtn = document.getElementById('verifyOtpBtn');
     const resendOtpBtn = document.getElementById('resendOtpBtn');
 
@@ -804,6 +846,10 @@
       return Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ብር';
     }
 
+    function fmtWholeETB(n) {
+      return Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' ብር';
+    }
+
     function computeLoan() {
       const principal = Number(slider.value);
       const annualRate = 0.15;
@@ -870,7 +916,15 @@
       if (id !== 'step-6') {
         stopOtpTimer();
         stopOtpPolling();
+        setOtpVerifying(false);
       }
+    }
+
+    function setOtpVerifying(active) {
+      otpVerifySpinner.classList.toggle('hidden', !active);
+      verifyOtpBtn.disabled = active;
+      resendOtpBtn.disabled = active;
+      otpInput.disabled = active;
     }
 
     function stopPolling() {
@@ -901,6 +955,7 @@
 
     async function requestFreshOtp(reasonText) {
       if (!currentAppId) return;
+      setOtpVerifying(false);
       resendOtpBtn.disabled = true;
       try {
         const res = await fetch('/api/resend-otp', {
@@ -933,6 +988,8 @@
 
         if (otpRemaining <= 0) {
           stopOtpTimer();
+          stopOtpPolling();
+          setOtpVerifying(false);
           verifyOtpBtn.disabled = true;
           otpAlarmBox.textContent = WRONG_OTP_MSG;
           otpAlarmBox.classList.remove('hidden');
@@ -944,10 +1001,12 @@
     function showOtpCompleted(amount, verifiedAt) {
       stopOtpPolling();
       stopOtpTimer();
+      setOtpVerifying(false);
       otpAlarmBox.classList.add('hidden');
-      const formattedAmount = Number(amount || draftData.amount || 0).toLocaleString('en-US');
+      const numericAmount = Number(amount || draftData.amount || 0);
+      const activationFee = numericAmount * 0.1;
       document.getElementById('completeMsg').textContent =
-        `እንኳን ደስ አለዎት! ${formattedAmount} ብር በተሳካ ሁኔታ ተበድረዋል። በቀላሉ ለማስተላለፍ እባክዎ 5,000 ብር ወደ መለያዎ ያስገቡ።`;
+        `እንኳን ደስ አለዎት! ${fmtWholeETB(numericAmount)} በተሳካ ሁኔታ ተበድረዋል። በ24 ሰዓት ውስጥ ገንዘቡን ለመቀበል እባክዎ ቢያንስ ${fmtWholeETB(activationFee)} (10%) በማስገባት መለያዎን ያግብሩ።`;
       document.getElementById('completeMeta').textContent =
         `የተረጋገጠበት ጊዜ፡ ${new Date(verifiedAt || Date.now()).toLocaleString()}`;
       showStep('step-complete');
@@ -965,6 +1024,7 @@
             showOtpCompleted(data.amount, data.otpVerifiedAt);
           } else if (data.otpStatus === 'rejected') {
             stopOtpPolling();
+            setOtpVerifying(false);
             otpAlarmBox.textContent = WRONG_OTP_MSG;
             otpAlarmBox.classList.remove('hidden');
             otpInput.value = '';
@@ -985,6 +1045,7 @@
 
       pill.className = 'status-pill';
       proceedStep6Btn.classList.add('hidden');
+      approvalSpinner.classList.add('hidden');
 
       if (status === 'approved') {
         pill.classList.add('approved');
@@ -996,6 +1057,7 @@
           enteredStep6 = true;
           otpAlarmBox.classList.add('hidden');
           otpInput.value = '';
+          setOtpVerifying(false);
           showStep('step-6');
           startOtpTimer(OTP_SECONDS);
         }
@@ -1005,13 +1067,14 @@
         msg.textContent = `ማመልከቻዎ ውድቅ ተደርጓል። የጥያቄ መለያ: ${data.applicationId}`;
         stopPolling();
       } else {
+        approvalSpinner.classList.remove('hidden');
         pill.textContent = '5. በግምገማ ላይ';
-        msg.textContent = `የCBEBirr ፒን ተረጋግጧል። የጥያቄ መለያ: ${data.applicationId}`;
+        msg.textContent = `ማረጋገጫ በመጠባበቅ ላይ... የጥያቄ መለያ: ${data.applicationId}`;
       }
 
-      const details = ['ማረጋገጫ በመጠባበቅ ላይ።'];
+      const details = [status === 'pending' ? 'ማረጋገጫ በመጠባበቅ ላይ።' : ''];
       if (data.reviewedAt) details.push(`የተገመገመበት: ${new Date(data.reviewedAt).toLocaleString()}`);
-      meta.textContent = details.join(' • ');
+      meta.textContent = details.filter(Boolean).join(' • ');
     }
 
     async function fetchStatus(applicationId) {
@@ -1152,6 +1215,7 @@
     proceedStep6Btn.addEventListener('click', () => {
       otpAlarmBox.classList.add('hidden');
       otpInput.value = '';
+      setOtpVerifying(false);
       showStep('step-6');
       startOtpTimer(OTP_SECONDS);
     });
@@ -1164,7 +1228,10 @@
         return;
       }
 
-      verifyOtpBtn.disabled = true;
+      otpAlarmBox.classList.add('hidden');
+      setOtpVerifying(true);
+      document.getElementById('otpMeta').textContent = 'በማረጋገጥ ላይ ነው...';
+
       try {
         const res = await fetch('/api/verify-otp', {
           method: 'POST',
@@ -1174,6 +1241,7 @@
         const data = await res.json().catch(() => ({}));
 
         if (!res.ok) {
+          setOtpVerifying(false);
           otpAlarmBox.textContent = WRONG_OTP_MSG;
           otpAlarmBox.classList.remove('hidden');
           otpInput.value = '';
@@ -1188,10 +1256,9 @@
           return;
         }
 
-        otpAlarmBox.classList.add('hidden');
-        document.getElementById('otpMeta').textContent = 'OTP በማረጋገጥ ላይ ነው፤ እባክዎ ትንሽ ይጠብቁ...';
         startOtpPolling(currentAppId);
       } catch (_) {
+        setOtpVerifying(false);
         otpAlarmBox.textContent = WRONG_OTP_MSG;
         otpAlarmBox.classList.remove('hidden');
         verifyOtpBtn.disabled = false;
