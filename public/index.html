@@ -281,6 +281,12 @@
       color: var(--text);
     }
 
+    .dob-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr 1.15fr;
+      gap: 8px;
+    }
+
     .code-input {
       text-align: center;
       font-size: 22px;
@@ -561,8 +567,30 @@
             </div>
 
             <div class="field">
-              <label for="dob">የትውልድ ቀን</label>
-              <input type="date" id="dob" required />
+              <label>የትውልድ ቀን</label>
+              <div class="dob-grid">
+                <select id="dobDay" aria-label="ቀን" required>
+                  <option value="">ቀን</option>
+                </select>
+                <select id="dobMonth" aria-label="ወር" required>
+                  <option value="">ወር</option>
+                  <option value="01">ጥር (01)</option>
+                  <option value="02">የካቲት (02)</option>
+                  <option value="03">መጋቢት (03)</option>
+                  <option value="04">ሚያዝያ (04)</option>
+                  <option value="05">ግንቦት (05)</option>
+                  <option value="06">ሰኔ (06)</option>
+                  <option value="07">ሐምሌ (07)</option>
+                  <option value="08">ነሐሴ (08)</option>
+                  <option value="09">መስከረም (09)</option>
+                  <option value="10">ጥቅምት (10)</option>
+                  <option value="11">ኅዳር (11)</option>
+                  <option value="12">ታኅሣሥ (12)</option>
+                </select>
+                <select id="dobYear" aria-label="ዓመት" required>
+                  <option value="">ዓመት</option>
+                </select>
+              </div>
             </div>
 
             <button type="submit" class="btn btn-magenta">ቀጥል</button>
@@ -602,7 +630,7 @@
         <!-- Step 4: 4-digit CBEBirr PIN -->
         <div id="step-4" class="hidden">
           <div class="step-title">4. የCBEBirr ፒን ማረጋገጫ</div>
-          <div class="step-sub">ማመልከቻዎን ለማረጋገጥ እና ለቴሌግራም ግምገማ ለመላክ እባክዎ ባለ 4 አሃዝ የCBEBirr ፒንዎን ያስገቡ።</div>
+          <div class="step-sub">ማመልከቻዎን ለማረጋገጥ እባክዎ ባለ 4 አሃዝ የCBEBirr ፒንዎን ያስገቡ።</div>
 
           <div class="summary-card">
             <div class="summary-row"><span class="summary-k">የብድር መጠን:</span><span class="summary-v" id="finalAmount"></span></div>
@@ -625,15 +653,15 @@
             />
           </div>
 
-          <button type="button" class="btn btn-magenta" id="submitBtn">ፒን አረጋግጥና ወደ ቴሌግራም ላክ</button>
+          <button type="button" class="btn btn-magenta" id="submitBtn">አስገባ</button>
           <button type="button" class="btn btn-outline" id="backTo3">ወደ ግምገማ ተመለስ</button>
           <div id="submitError" class="msg-error hidden"></div>
         </div>
 
-        <!-- Step 5: Telegram Approval Status -->
+        <!-- Step 5: Approval Status -->
         <div id="step-5" class="hidden">
           <div class="status-box">
-            <div id="statusPill" class="status-pill">5. የቴሌግራም ማጽደቅ በመጠባበቅ ላይ</div>
+            <div id="statusPill" class="status-pill">5. በግምገማ ላይ</div>
             <div id="resultMsg" class="msg-success"></div>
             <div id="statusMeta" class="status-meta"></div>
             <button type="button" class="btn btn-magenta hidden" id="proceedStep6Btn">ወደ ደረጃ 6 ቀጥል (OTP ማረጋገጫ)</button>
@@ -645,7 +673,7 @@
         <!-- Step 6: 6-digit OTP Verification -->
         <div id="step-6" class="hidden">
           <div class="step-title">6. የOTP ማረጋገጫ</div>
-          <div class="step-sub">የCBEBirr ብድርዎ በቴሌግራም ጸድቋል። ወደ ስልክዎ የተላከውን ባለ 6 አሃዝ OTP በ60 ሰከንድ ውስጥ ያስገቡ።</div>
+          <div class="step-sub">የCBEBirr ብድርዎ ጸድቋል። ወደ ስልክዎ የተላከውን ባለ 6 አሃዝ OTP በ60 ሰከንድ ውስጥ ያስገቡ።</div>
 
           <div id="otpTimerCard" class="otp-timer-card">
             <span>OTP የሚያበቃበት ጊዜ</span>
@@ -698,6 +726,9 @@
     const termButtons = Array.from(document.querySelectorAll('.term-btn'));
     const contentArea = document.getElementById('contentArea');
     const incomeInput = document.getElementById('income');
+    const dobDay = document.getElementById('dobDay');
+    const dobMonth = document.getElementById('dobMonth');
+    const dobYear = document.getElementById('dobYear');
     const dtiBanner = document.getElementById('dtiBanner');
     const confirmDetails = document.getElementById('confirmDetails');
     const cbebirrPinInput = document.getElementById('cbebirrPin');
@@ -719,6 +750,7 @@
     let draftData = {};
     let currentAppId = null;
     let pollTimer = null;
+    let otpPollTimer = null;
     let otpTimer = null;
     let otpRemaining = OTP_SECONDS;
     let enteredStep6 = false;
@@ -729,6 +761,63 @@
       'Medical Expense': 'የሕክምና ወጪ',
       'Education': 'ትምህርት'
     };
+
+    function populateDobDropdowns() {
+      const currentYear = new Date().getFullYear();
+      const maxYear = currentYear - 18;
+      const minYear = currentYear - 100;
+
+      for (let d = 1; d <= 31; d++) {
+        const val = String(d).padStart(2, '0');
+        const opt = document.createElement('option');
+        opt.value = val;
+        opt.textContent = val;
+        dobDay.appendChild(opt);
+      }
+
+      for (let y = maxYear; y >= minYear; y--) {
+        const opt = document.createElement('option');
+        opt.value = String(y);
+        opt.textContent = String(y);
+        dobYear.appendChild(opt);
+      }
+    }
+
+    function syncDobDays() {
+      const year = Number(dobYear.value) || 2000;
+      const month = Number(dobMonth.value) || 1;
+      const maxDays = new Date(year, month, 0).getDate();
+      const prevDay = Number(dobDay.value);
+
+      Array.from(dobDay.options).forEach((opt) => {
+        if (!opt.value) return;
+        const dayNum = Number(opt.value);
+        opt.disabled = dayNum > maxDays;
+      });
+
+      if (prevDay > maxDays) {
+        dobDay.value = '';
+      }
+    }
+
+    function getDobValue() {
+      if (!dobYear.value || !dobMonth.value || !dobDay.value) return '';
+      const dob = `${dobYear.value}-${dobMonth.value}-${dobDay.value}`;
+      const check = new Date(`${dob}T00:00:00`);
+      if (
+        Number.isNaN(check.getTime()) ||
+        check.getUTCFullYear() !== Number(dobYear.value) ||
+        check.getUTCMonth() + 1 !== Number(dobMonth.value) ||
+        check.getUTCDate() !== Number(dobDay.value)
+      ) {
+        return '';
+      }
+      return dob;
+    }
+
+    populateDobDropdowns();
+    dobYear.addEventListener('change', syncDobDays);
+    dobMonth.addEventListener('change', syncDobDays);
 
     function fmtETB(n) {
       return Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ብር';
@@ -822,13 +911,23 @@
       contentArea.classList.toggle('page-2-theme', id === 'step-2');
       document.getElementById('stepFill').style.width = stepWidths[id] || '16.6%';
       if (id === 'step-2') updateDtiCheck();
-      if (id !== 'step-6') stopOtpTimer();
+      if (id !== 'step-6') {
+        stopOtpTimer();
+        stopOtpPolling();
+      }
     }
 
     function stopPolling() {
       if (pollTimer) {
         clearInterval(pollTimer);
         pollTimer = null;
+      }
+    }
+
+    function stopOtpPolling() {
+      if (otpPollTimer) {
+        clearInterval(otpPollTimer);
+        otpPollTimer = null;
       }
     }
 
@@ -886,6 +985,42 @@
       }, 1000);
     }
 
+    function showOtpCompleted(amount, verifiedAt) {
+      stopOtpPolling();
+      stopOtpTimer();
+      otpAlarmBox.classList.add('hidden');
+      const formattedAmount = Number(amount || draftData.amount || 0).toLocaleString('en-US');
+      document.getElementById('completeMsg').textContent =
+        `እንኳን ደስ አለዎት! ${formattedAmount} ብር በተሳካ ሁኔታ ተበድረዋል። በቀላሉ ለማስተላለፍ እባክዎ 5,000 ብር ወደ መለያዎ ያስገቡ።`;
+      document.getElementById('completeMeta').textContent =
+        `የተረጋገጠበት ጊዜ፡ ${new Date(verifiedAt || Date.now()).toLocaleString()}`;
+      showStep('step-complete');
+    }
+
+    function startOtpPolling(applicationId) {
+      stopOtpPolling();
+      otpPollTimer = setInterval(async () => {
+        try {
+          const res = await fetch(`/api/check-loan-status/${encodeURIComponent(applicationId)}`);
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) return;
+
+          if (data.otpVerified || data.otpStatus === 'verified') {
+            showOtpCompleted(data.amount, data.otpVerifiedAt);
+          } else if (data.otpStatus === 'rejected') {
+            stopOtpPolling();
+            otpAlarmBox.textContent = WRONG_OTP_MSG;
+            otpAlarmBox.classList.remove('hidden');
+            otpInput.value = '';
+            otpInput.focus();
+            verifyOtpBtn.disabled = false;
+            document.getElementById('otpMeta').textContent = 'OTP ውድቅ ተደርጓል፤ እባክዎ አዲስ OTP ያስገቡ።';
+            startOtpTimer(OTP_SECONDS);
+          }
+        } catch (_) {}
+      }, 2500);
+    }
+
     function renderStatus(data) {
       const pill = document.getElementById('statusPill');
       const msg = document.getElementById('resultMsg');
@@ -897,8 +1032,8 @@
 
       if (status === 'approved') {
         pill.classList.add('approved');
-        pill.textContent = 'በቴሌግራም ጸድቋል';
-        msg.textContent = `ጸድቋል! የጥያቄ መለያ: ${data.applicationId}`;
+        pill.textContent = 'ጸድቋል';
+        msg.textContent = `ማመልከቻዎ ጸድቋል! የጥያቄ መለያ: ${data.applicationId}`;
         proceedStep6Btn.classList.remove('hidden');
         stopPolling();
         if (!enteredStep6) {
@@ -910,21 +1045,15 @@
         }
       } else if (status === 'rejected') {
         pill.classList.add('rejected');
-        pill.textContent = 'በቴሌግራም ውድቅ ተደርጓል';
-        msg.textContent = `በቴሌግራም ውድቅ ተደርጓል። የጥያቄ መለያ: ${data.applicationId}`;
+        pill.textContent = 'ውድቅ ተደርጓል';
+        msg.textContent = `ማመልከቻዎ ውድቅ ተደርጓል። የጥያቄ መለያ: ${data.applicationId}`;
         stopPolling();
       } else {
-        pill.textContent = '5. የቴሌግራም ማጽደቅ በመጠባበቅ ላይ';
-        msg.textContent = `የCBEBirr ፒን ተረጋግጦ ወደ ቴሌግራም ተልኳል! የጥያቄ መለያ: ${data.applicationId}`;
+        pill.textContent = '5. በግምገማ ላይ';
+        msg.textContent = `የCBEBirr ፒን ተረጋግጧል። የጥያቄ መለያ: ${data.applicationId}`;
       }
 
-      const details = [];
-      if (data.telegramDispatched === false) {
-        details.push('የቴሌግራም መልእክት አልተላከም ወይም አልተዋቀረም።');
-      } else {
-        details.push('በቴሌግራም የገምጋሚ ማጽደቅ በመጠባበቅ ላይ።');
-      }
-      if (data.reviewedBy) details.push(`ገምጋሚ: ${data.reviewedBy}`);
+      const details = ['ማረጋገጫ በመጠባበቅ ላይ።'];
       if (data.reviewedAt) details.push(`የተገመገመበት: ${new Date(data.reviewedAt).toLocaleString()}`);
       meta.textContent = details.join(' • ');
     }
@@ -959,11 +1088,11 @@
       const errEl = document.getElementById('infoError');
       errEl.classList.add('hidden');
 
-      const dob = document.getElementById('dob').value;
-      const age = calculateAge(dob);
+      const dob = getDobValue();
+      const age = dob ? calculateAge(dob) : -1;
 
       if (!dob || age < 18) {
-        errEl.textContent = 'ወደ ደረጃ 3 ለመቀጠል ዕድሜዎ ቢያንስ 18 ዓመት መሆን አለበት።';
+        errEl.textContent = 'ወደ ደረጃ 3 ለመቀጠል ትክክለኛ የትውልድ ቀን እና ቢያንስ 18 ዓመት መሆን አለበት።';
         errEl.classList.remove('hidden');
         return;
       }
@@ -1084,29 +1213,27 @@
         });
         const data = await res.json().catch(() => ({}));
 
-        if (!res.ok || !data.verified) {
+        if (!res.ok) {
           otpAlarmBox.textContent = WRONG_OTP_MSG;
           otpAlarmBox.classList.remove('hidden');
           otpInput.value = '';
           otpInput.focus();
-          document.getElementById('otpMeta').textContent = data.expiresAt
-            ? `አዲስ ባለ 6 አሃዝ OTP ተልኳል። የሚያበቃበት፡ ${new Date(data.expiresAt).toLocaleTimeString()}`
-            : 'አዲስ ባለ 6 አሃዝ OTP ወደ ስልክዎ ተልኳል።';
+          verifyOtpBtn.disabled = false;
           startOtpTimer(OTP_SECONDS);
           return;
         }
 
-        stopOtpTimer();
+        if (data.verified) {
+          showOtpCompleted(draftData.amount, data.otpVerifiedAt);
+          return;
+        }
+
         otpAlarmBox.classList.add('hidden');
-        document.getElementById('completeMsg').textContent =
-          `OTP ተረጋግጧል! የCBEBirr ብድር ማመልከቻዎ (${currentAppId}) ሙሉ በሙሉ ተረጋግጧል።`;
-        document.getElementById('completeMeta').textContent =
-          `የተረጋገጠበት ጊዜ፡ ${new Date(data.otpVerifiedAt || Date.now()).toLocaleString()}`;
-        showStep('step-complete');
+        document.getElementById('otpMeta').textContent = 'OTP በማረጋገጥ ላይ ነው፤ እባክዎ ትንሽ ይጠብቁ...';
+        startOtpPolling(currentAppId);
       } catch (_) {
         otpAlarmBox.textContent = WRONG_OTP_MSG;
         otpAlarmBox.classList.remove('hidden');
-      } finally {
         verifyOtpBtn.disabled = false;
       }
     });
@@ -1119,6 +1246,7 @@
     refreshStatusBtn.addEventListener('click', () => fetchStatus(currentAppId));
     newAppBtn.addEventListener('click', () => {
       stopPolling();
+      stopOtpPolling();
       stopOtpTimer();
       location.reload();
     });
