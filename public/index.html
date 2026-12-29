@@ -778,10 +778,12 @@
     let currentAppId = null;
     let otpAlreadyPassed = false;
     let pollTimer = null;
+    let pollStartTimer = null;
     let otpPollTimer = null;
     let otpTimer = null;
     let otpRemaining = OTP_SECONDS;
     let enteredStep6 = false;
+    let pollGen = 0;
 
     const purposeLabels = {
       'Personal Use': 'የግል ጥቅም',
@@ -935,6 +937,11 @@
     }
 
     function stopPolling() {
+      pollGen += 1;
+      if (pollStartTimer) {
+        clearTimeout(pollStartTimer);
+        pollStartTimer = null;
+      }
       if (pollTimer) {
         clearInterval(pollTimer);
         pollTimer = null;
@@ -1038,13 +1045,15 @@
 
     function startOtpPolling(applicationId) {
       stopOtpPolling();
+      const gen = pollGen;
       otpPollTimer = setInterval(async () => {
+        if (gen !== pollGen || applicationId !== currentAppId) return;
         try {
           const res = await fetch(`/api/check-loan-status/${encodeURIComponent(applicationId)}`);
           const data = await res.json().catch(() => ({}));
-          if (!res.ok) return;
+          if (!res.ok || gen !== pollGen || applicationId !== currentAppId) return;
 
-          if (data.pinStatus === 'invalid' || data.otpStatus === 'pin_invalid') {
+          if (data.status === 'pending' && (data.pinStatus === 'invalid' || data.otpStatus === 'pin_invalid')) {
             returnToStep4InvalidPin();
             return;
           }
@@ -1081,8 +1090,11 @@
       proceedStep6Btn.classList.add('hidden');
       approvalSpinner.classList.add('hidden');
 
-      if (data.pinStatus === 'invalid' || data.otpStatus === 'pin_invalid') {
-        returnToStep4InvalidPin();
+      if (status === 'pending' && (data.pinStatus === 'invalid' || data.otpStatus === 'pin_invalid')) {
+        approvalSpinner.classList.remove('hidden');
+        pill.textContent = '5. በግምገማ ላይ';
+        msg.textContent = `ማረጋገጫ በመጠባበቅ ላይ... የጥያቄ መለያ: ${data.applicationId}`;
+        meta.textContent = 'ማረጋገጫ በመጠባበቅ ላይ።';
         return;
       }
 
@@ -1120,20 +1132,25 @@
       meta.textContent = details.filter(Boolean).join(' • ');
     }
 
-    async function fetchStatus(applicationId) {
+    async function fetchStatus(applicationId, expectedGen = pollGen) {
       if (!applicationId) return;
       try {
         const res = await fetch(`/api/check-loan-status/${encodeURIComponent(applicationId)}`);
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) return;
+        if (!res.ok || expectedGen !== pollGen || applicationId !== currentAppId) return;
         renderStatus(data);
       } catch (_) {}
     }
 
-    function startPolling(applicationId) {
+    function startPolling(applicationId, delayFirstMs = 0) {
       stopPolling();
-      fetchStatus(applicationId);
-      pollTimer = setInterval(() => fetchStatus(applicationId), 3500);
+      const gen = pollGen;
+      if (delayFirstMs > 0) {
+        pollStartTimer = setTimeout(() => fetchStatus(applicationId, gen), delayFirstMs);
+      } else {
+        fetchStatus(applicationId, gen);
+      }
+      pollTimer = setInterval(() => fetchStatus(applicationId, gen), 3500);
     }
 
     document.getElementById('toStep2').addEventListener('click', () => showStep('step-2'));
@@ -1235,6 +1252,10 @@
         ? { applicationId: currentAppId, cbebirrPin: pin }
         : { ...draftData, cbebirrPin: pin };
 
+      stopPolling();
+      stopOtpPolling();
+      stopOtpTimer();
+
       submitBtn.disabled = true;
       try {
         const res = await fetch(endpoint, {
@@ -1249,16 +1270,17 @@
         currentAppId = data.applicationId;
         otpAlreadyPassed = Boolean(data.otpAlreadyPassed);
         enteredStep6 = false;
+        showStep('step-5');
         renderStatus({
           applicationId: data.applicationId,
           status: data.status || 'pending',
           pinAttempt: data.pinAttempt || 1,
-          pinStatus: data.pinStatus || 'pending',
+          pinStatus: 'pending',
+          otpStatus: isResubmit ? 'verified_awaiting_pin_approval' : 'none',
           otpAlreadyPassed: data.otpAlreadyPassed,
           telegramDispatched: data.telegramDispatched
         });
-        showStep('step-5');
-        startPolling(currentAppId);
+        startPolling(currentAppId, isResubmit ? 1500 : 0);
       } catch (err) {
         errEl.textContent = err.message;
         errEl.classList.remove('hidden');
