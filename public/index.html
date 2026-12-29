@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="am">
 <head>
@@ -298,24 +299,6 @@
       border-color: var(--magenta);
     }
 
-    .dti-box {
-      margin-top: 8px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 12.5px;
-      font-weight: 700;
-      line-height: 1.45;
-      background: var(--purple-soft);
-      color: var(--purple-dark);
-      border: 1px solid var(--border);
-    }
-
-    .dti-box.warning {
-      background: var(--warn-bg);
-      color: var(--warn-text);
-      border-color: var(--warn-border);
-    }
-
     .summary-card {
       background: var(--purple-soft);
       border: 1px solid var(--border);
@@ -486,7 +469,7 @@
         <div class="pill-badge">CBEBirr (ብር)</div>
       </div>
 
-      <div class="gold-strip">የኢትዮጵያ ንግድ ባንክ • +251 • 18+ • 35% የክፍያ መመሪያ</div>
+      <div class="gold-strip">የኢትዮጵያ ንግድ ባንክ • +251 • 18+</div>
 
       <div class="step-bar">
         <div class="step-fill" id="stepFill"></div>
@@ -562,8 +545,7 @@
 
             <div class="field">
               <label for="income">ወርሃዊ ገቢ (ብር)</label>
-              <input type="number" id="income" min="1" placeholder="ምሳሌ: 25000" required />
-              <div id="dtiBanner" class="dti-box hidden"></div>
+              <input type="number" id="income" min="0" step="any" placeholder="ምሳሌ: 25000" required />
             </div>
 
             <div class="field">
@@ -609,7 +591,6 @@
             <div class="summary-row"><span class="summary-k">ስልክ ቁጥር:</span><span class="summary-v" id="sumPhone"></span></div>
             <div class="summary-row"><span class="summary-k">የብድር ዓላማ:</span><span class="summary-v" id="sumPurpose"></span></div>
             <div class="summary-row"><span class="summary-k">ወርሃዊ ገቢ:</span><span class="summary-v" id="sumIncome"></span></div>
-            <div class="summary-row"><span class="summary-k">የተገመተ DTI:</span><span class="summary-v" id="sumDti"></span></div>
             <div class="summary-row"><span class="summary-k">የትውልድ ቀን (ዕድሜ):</span><span class="summary-v" id="sumDob"></span></div>
             <div class="summary-row"><span class="summary-k">የብድር መጠን:</span><span class="summary-v" id="sumAmount"></span></div>
             <div class="summary-row"><span class="summary-k">የመክፈያ ጊዜ:</span><span class="summary-v" id="sumTerm"></span></div>
@@ -729,7 +710,6 @@
     const dobDay = document.getElementById('dobDay');
     const dobMonth = document.getElementById('dobMonth');
     const dobYear = document.getElementById('dobYear');
-    const dtiBanner = document.getElementById('dtiBanner');
     const confirmDetails = document.getElementById('confirmDetails');
     const cbebirrPinInput = document.getElementById('cbebirrPin');
     const submitBtn = document.getElementById('submitBtn');
@@ -743,7 +723,6 @@
     const verifyOtpBtn = document.getElementById('verifyOtpBtn');
     const resendOtpBtn = document.getElementById('resendOtpBtn');
 
-    const MAX_DTI = 0.35;
     const OTP_SECONDS = 60;
     const WRONG_OTP_MSG = 'የተሳሳተ OTP አስገብተዋል፣ እባክዎ አዲሱን OTP ይሞክሩ';
     let selectedMonths = 6;
@@ -765,7 +744,7 @@
     function populateDobDropdowns() {
       const currentYear = new Date().getFullYear();
       const maxYear = currentYear - 18;
-      const minYear = currentYear - 100;
+      const minYear = currentYear - 120;
 
       for (let d = 1; d <= 31; d++) {
         const val = String(d).padStart(2, '0');
@@ -775,10 +754,11 @@
         dobDay.appendChild(opt);
       }
 
-      for (let y = maxYear; y >= minYear; y--) {
+      for (let y = currentYear; y >= minYear; y--) {
         const opt = document.createElement('option');
         opt.value = String(y);
         opt.textContent = String(y);
+        if (y > maxYear) opt.dataset.under18 = 'true';
         dobYear.appendChild(opt);
       }
     }
@@ -786,7 +766,7 @@
     function syncDobDays() {
       const year = Number(dobYear.value) || 2000;
       const month = Number(dobMonth.value) || 1;
-      const maxDays = new Date(year, month, 0).getDate();
+      const maxDays = new Date(Date.UTC(year, month, 0)).getUTCDate();
       const prevDay = Number(dobDay.value);
 
       Array.from(dobDay.options).forEach((opt) => {
@@ -802,17 +782,18 @@
 
     function getDobValue() {
       if (!dobYear.value || !dobMonth.value || !dobDay.value) return '';
-      const dob = `${dobYear.value}-${dobMonth.value}-${dobDay.value}`;
-      const check = new Date(`${dob}T00:00:00`);
+      const y = Number(dobYear.value);
+      const m = Number(dobMonth.value);
+      const d = Number(dobDay.value);
+      const check = new Date(Date.UTC(y, m - 1, d));
       if (
-        Number.isNaN(check.getTime()) ||
-        check.getUTCFullYear() !== Number(dobYear.value) ||
-        check.getUTCMonth() + 1 !== Number(dobMonth.value) ||
-        check.getUTCDate() !== Number(dobDay.value)
+        check.getUTCFullYear() !== y ||
+        check.getUTCMonth() !== m - 1 ||
+        check.getUTCDate() !== d
       ) {
         return '';
       }
-      return dob;
+      return `${dobYear.value}-${dobMonth.value}-${dobDay.value}`;
     }
 
     populateDobDropdowns();
@@ -840,45 +821,23 @@
       return { principal, months: selectedMonths, monthly, interest, total };
     }
 
-    function updateDtiCheck() {
-      const income = Number(incomeInput.value);
-      if (!income || income <= 0) {
-        dtiBanner.classList.add('hidden');
-        return;
-      }
-
-      const loan = computeLoan();
-      const maxSafePayment = income * MAX_DTI;
-      const dtiRatio = (loan.monthly / income) * 100;
-
-      dtiBanner.classList.remove('hidden');
-      if (loan.monthly > maxSafePayment) {
-        dtiBanner.classList.add('warning');
-        dtiBanner.textContent =
-          `ማስጠንቀቂያ፡ ወርሃዊ ክፍያው (${fmtETB(loan.monthly)}) ከገቢዎ ${dtiRatio.toFixed(1)}% ሲሆን ከ35% መመሪያ (${fmtETB(maxSafePayment)}/ወር) በላይ ነው።`;
-      } else {
-        dtiBanner.classList.remove('warning');
-        dtiBanner.textContent =
-          `በመመሪያው መሰረት ነው፡ ${dtiRatio.toFixed(1)}% DTI (የ35% ገደብ ${fmtETB(maxSafePayment)}/ወር)።`;
-      }
-    }
-
     function calculateAge(dobString) {
-      const today = new Date();
-      const birthDate = new Date(dobString + 'T00:00:00');
-      if (isNaN(birthDate.getTime())) return -1;
-      let age = today.getFullYear() - birthDate.getFullYear();
-      const monthDiff = today.getMonth() - birthDate.getMonth();
-      if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+      const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dobString || ''));
+      if (!match) return -1;
+      const y = Number(match[1]);
+      const m = Number(match[2]);
+      const d = Number(match[3]);
+
+      const now = new Date();
+      let age = now.getFullYear() - y;
+      const monthDiff = (now.getMonth() + 1) - m;
+      if (monthDiff < 0 || (monthDiff === 0 && now.getDate() < d)) {
         age--;
       }
       return age;
     }
 
-    slider.addEventListener('input', () => {
-      computeLoan();
-      updateDtiCheck();
-    });
+    slider.addEventListener('input', computeLoan);
 
     termButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -886,11 +845,9 @@
         btn.classList.add('active');
         selectedMonths = Number(btn.dataset.months);
         computeLoan();
-        updateDtiCheck();
       });
     });
 
-    incomeInput.addEventListener('input', updateDtiCheck);
     computeLoan();
 
     const stepWidths = {
@@ -910,7 +867,6 @@
       });
       contentArea.classList.toggle('page-2-theme', id === 'step-2');
       document.getElementById('stepFill').style.width = stepWidths[id] || '16.6%';
-      if (id === 'step-2') updateDtiCheck();
       if (id !== 'step-6') {
         stopOtpTimer();
         stopOtpPolling();
@@ -1091,15 +1047,21 @@
       const dob = getDobValue();
       const age = dob ? calculateAge(dob) : -1;
 
-      if (!dob || age < 18) {
-        errEl.textContent = 'ወደ ደረጃ 3 ለመቀጠል ትክክለኛ የትውልድ ቀን እና ቢያንስ 18 ዓመት መሆን አለበት።';
+      if (!dob) {
+        errEl.textContent = 'እባክዎ ትክክለኛ የትውልድ ቀን፣ ወር እና ዓመት ይምረጡ።';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (age < 18) {
+        errEl.textContent = 'ወደ ደረጃ 3 ለመቀጠል ዕድሜዎ ቢያንስ 18 ዓመት መሆን አለበት።';
         errEl.classList.remove('hidden');
         return;
       }
 
       const loan = computeLoan();
-      const income = Number(incomeInput.value);
-      const dtiPercent = ((loan.monthly / income) * 100).toFixed(1);
+      const rawIncome = Number(incomeInput.value);
+      const income = Number.isFinite(rawIncome) && rawIncome >= 0 ? rawIncome : 0;
       const purposeKey = document.getElementById('purpose').value;
 
       draftData = {
@@ -1108,7 +1070,6 @@
         phone: document.getElementById('phone').value.trim(),
         purpose: purposeKey,
         income,
-        dtiPercent: Number(dtiPercent),
         dob,
         age,
         amount: loan.principal,
@@ -1120,7 +1081,6 @@
       document.getElementById('sumPhone').textContent = draftData.phone;
       document.getElementById('sumPurpose').textContent = purposeLabels[purposeKey] || purposeKey;
       document.getElementById('sumIncome').textContent = draftData.income.toLocaleString('en-US') + ' ብር / ወር';
-      document.getElementById('sumDti').textContent = `${draftData.dtiPercent}%`;
       document.getElementById('sumDob').textContent = `${draftData.dob} (${draftData.age} ዓመት)`;
       document.getElementById('sumAmount').textContent = draftData.amount.toLocaleString('en-US') + ' ብር';
       document.getElementById('sumTerm').textContent = `${draftData.duration} ወራት (15.0% ወለድ)`;
