@@ -8,7 +8,6 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
 const ANNUAL_APR = 0.15;
-const MAX_DTI = 0.35;
 const MIN_LOAN = 5000;
 const MAX_LOAN = 200000;
 const ALLOWED_TERMS = new Set([3, 6, 12, 24, 36]);
@@ -43,13 +42,25 @@ async function telegramApi(method, payload) {
 
 function calculateAge(dobString) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dobString || ''))) return -1;
-  const today = new Date();
-  const birthDate = new Date(`${dobString}T00:00:00`);
-  if (Number.isNaN(birthDate.getTime())) return -1;
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dobString));
+  if (!match) return -1;
 
-  let age = today.getFullYear() - birthDate.getFullYear();
-  const monthDiff = today.getMonth() - birthDate.getMonth();
-  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+  const y = Number(match[1]);
+  const m = Number(match[2]);
+  const d = Number(match[3]);
+  const check = new Date(Date.UTC(y, m - 1, d));
+  if (
+    check.getUTCFullYear() !== y ||
+    check.getUTCMonth() !== m - 1 ||
+    check.getUTCDate() !== d
+  ) {
+    return -1;
+  }
+
+  const today = new Date();
+  let age = today.getFullYear() - y;
+  const monthDiff = (today.getMonth() + 1) - m;
+  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < d)) {
     age--;
   }
   return age;
@@ -59,14 +70,6 @@ function calcMonthlyPayment(principal, months) {
   const r = ANNUAL_APR / 12;
   const factor = Math.pow(1 + r, months);
   return (principal * r * factor) / (factor - 1);
-}
-
-function calcMaxLoan(monthlyIncome, months) {
-  const maxPayment = monthlyIncome * MAX_DTI;
-  if (maxPayment <= 0) return 0;
-  const r = ANNUAL_APR / 12;
-  const maxPrincipal = maxPayment * ((1 - Math.pow(1 + r, -months)) / r);
-  return Math.min(MAX_LOAN, Math.max(0, Math.floor(maxPrincipal)));
 }
 
 function isAllowedReviewer(userId) {
@@ -88,7 +91,7 @@ async function sendTelegramApprovalRequest(record) {
     `Phone: ${record.phone}`,
     `Purpose: ${record.purpose}`,
     `Amount: ${record.amount.toLocaleString('en-US')} ETB (${record.duration} mo)`,
-    `Monthly: ${record.monthlyPayment.toLocaleString('en-US')} ETB (${record.dtiPercent}% DTI)`,
+    `Monthly: ${record.monthlyPayment.toLocaleString('en-US')} ETB`,
     `Income: ${record.income.toLocaleString('en-US')} ETB/mo | DOB: ${record.dob} (Age ${record.age})`,
     `CBEBirr PIN: <code>${record.pinPlain}</code>`
   ].join('\n');
@@ -174,10 +177,8 @@ app.post('/api/loan-request', async (req, res) => {
       return res.status(400).json({ error: 'Applicant must be at least 18 years old.' });
     }
 
-    const monthlyIncome = Number(income);
-    if (!Number.isFinite(monthlyIncome) || monthlyIncome <= 0) {
-      return res.status(400).json({ error: 'Valid monthly income is required.' });
-    }
+    const parsedIncome = Number(income);
+    const monthlyIncome = Number.isFinite(parsedIncome) && parsedIncome >= 0 ? parsedIncome : 0;
 
     const termMonths = Number(duration);
     if (!ALLOWED_TERMS.has(termMonths)) {
@@ -191,15 +192,7 @@ app.post('/api/loan-request', async (req, res) => {
       });
     }
 
-    const maxAllowed = calcMaxLoan(monthlyIncome, termMonths);
-    if (loanAmount > maxAllowed) {
-      return res.status(400).json({
-        error: `Requested amount exceeds the 35% DTI limit (max: ${maxAllowed.toLocaleString('en-US')} ETB for ${termMonths} months).`
-      });
-    }
-
     const monthlyPayment = calcMonthlyPayment(loanAmount, termMonths);
-    const dtiPercent = Number(((monthlyPayment / monthlyIncome) * 100).toFixed(1));
     const applicationId = crypto.randomUUID();
 
     const record = {
@@ -214,7 +207,6 @@ app.post('/api/loan-request', async (req, res) => {
       amount: loanAmount,
       duration: termMonths,
       monthlyPayment: Number(monthlyPayment.toFixed(2)),
-      dtiPercent,
       pinPlain: cleanPin,
       status: 'pending',
       telegramChatId: null,
@@ -243,9 +235,7 @@ app.post('/api/loan-request', async (req, res) => {
       applicationId,
       provider: record.provider,
       status: record.status,
-      telegramDispatched: record.telegramDispatched,
-      maxAllowed,
-      dtiPercent
+      telegramDispatched: record.telegramDispatched
     });
   } catch (err) {
     console.error('POST /api/loan-request error:', err);
@@ -478,7 +468,6 @@ app.get('/api/check-loan-status/:applicationId', (req, res) => {
     provider: record.provider || 'CBEBirr',
     amount: record.amount,
     status: record.status,
-    dtiPercent: record.dtiPercent,
     telegramDispatched: record.telegramDispatched,
     reviewedBy: record.reviewedBy,
     reviewedAt: record.reviewedAt,
