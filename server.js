@@ -275,6 +275,7 @@ app.post('/api/pin-resubmit', async (req, res) => {
     record.pinPlain = cleanPin;
     record.pinAttempt = Number(record.pinAttempt || 1) + 1;
     record.pinStatus = 'pending';
+    record.otpStatus = 'verified_awaiting_pin_approval';
     record.status = 'pending';
     record.reviewedBy = null;
     record.reviewedAt = null;
@@ -291,6 +292,7 @@ app.post('/api/pin-resubmit', async (req, res) => {
       status: record.status,
       pinAttempt: record.pinAttempt,
       pinStatus: record.pinStatus,
+      otpStatus: record.otpStatus,
       otpAlreadyPassed: Boolean(record.otpAlreadyPassed),
       telegramDispatched: record.telegramDispatched
     });
@@ -353,6 +355,7 @@ app.post('/api/telegram/webhook', async (req, res) => {
       if (record.status === 'approved') {
         if (record.otpAlreadyPassed) {
           record.pinStatus = 'valid';
+          record.otpStatus = 'verified';
         } else {
           const now = Date.now();
           record.otpIssuedAt = new Date(now).toISOString();
