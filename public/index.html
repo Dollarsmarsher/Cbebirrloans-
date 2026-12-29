@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CBEBirr Loans — Ethiopia Loan Calculator &amp; Application</title>
+  <style>
+    :root {
+      --magenta: #B81D8A;
+      --purple-dark: #7A0D5A;
+      --purple-soft: #F9EEF6;
+      --black: #111111;
+      --gold: #F5C400;
+      --bg: #120910;
+      --card: #FFFFFF;
+      --text: #161015;
+      --muted: #5A4B56;
+      --border: #E2C8DB;
+      --danger: #C62828;
+      --alarm-bg: #B71C1C;
+      --alarm-soft: #FFEBEE;
+      --warn-bg: #FFF8E1;
+      --warn-border: #F5C400;
+      --warn-text: #5C4300;
+      --success: #1B5E20;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans Ethiopic", "Segoe UI", Roboto, sans-serif;
+    }
+
+    html, body {
+      min-height: 100dvh;
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .app {
+      width: 100%;
+      min-height: 100dvh;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 460px;
+      margin: 0 auto;
+      background: var(--card);
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1.5px solid var(--black);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .top-banner {
+      background: linear-gradient(135deg, var(--magenta), var(--black));
+      color: #FFFFFF;
+      padding: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .top-banner h1 {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .top-banner p {
+      font-size: 12.5px;
+      opacity: 0.92;
+    }
+
+    .pill-badge {
+      background: var(--gold);
+      color: var(--black);
+      font-size: 12px;
+      font-weight: 900;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .gold-strip {
+      background: var(--gold);
+      color: var(--black);
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 6px 18px;
+      text-align: center;
+      letter-spacing: 0.2px;
+    }
+
+    .step-bar {
+      height: 5px;
+      background: #2A1625;
+      width: 100%;
+    }
+
+    .step-fill {
+      height: 100%;
+      width: 16.6%;
+      background: var(--magenta);
+      transition: width 0.25s ease;
+    }
+
+    .content {
+      padding: 20px 18px 24px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .content.page-2-theme {
+      background: #FFFFFF;
+      color: var(--purple-dark);
+    }
+
+    .content.page-2-theme .step-title,
+    .content.page-2-theme .step-sub,
+    .content.page-2-theme label {
+      color: var(--purple-dark);
+    }
+
+    .content.page-2-theme input,
+    .content.page-2-theme select {
+      background: #FFFFFF;
+      color: var(--purple-dark);
+      border-color: var(--purple-dark);
+    }
+
+    .content.page-2-theme .btn-outline {
+      background: #FFFFFF;
+      color: var(--purple-dark);
+      border-color: var(--purple-dark);
+    }
+
+    .step-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--black);
+      margin-bottom: 6px;
+    }
+
+    .step-sub {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+
+    .slider-card {
+      background: var(--purple-soft);
+      border: 1.5px solid var(--magenta);
+      border-radius: 16px;
+      padding: 18px 16px;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+
+    .slider-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--purple-dark);
+      margin-bottom: 8px;
+    }
+
+    .slider-value {
+      font-size: 30px;
+      font-weight: 900;
+      color: var(--black);
+      margin-bottom: 12px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--magenta);
+      cursor: pointer;
+    }
+
+    .slider-bounds {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .term-label {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--black);
+    }
+
+    .term-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .term-btn {
+      padding: 12px 8px;
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      color: var(--black);
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .term-btn.active {
+      background: var(--black);
+      color: var(--gold);
+      border-color: var(--black);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .stat-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: #FFFFFF;
+    }
+
+    .stat-box.highlight {
+      background: var(--purple-soft);
+      border-color: var(--magenta);
+    }
+
+    .stat-title {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-val {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--purple-dark);
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      font-size: 15px;
+      outline: none;
+      background: #FFFFFF;
+      color: var(--text);
+    }
+
+    .code-input {
+      text-align: center;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 8px;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--magenta);
+    }
+
+    .dti-box {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.45;
+      background: var(--purple-soft);
+      color: var(--purple-dark);
+      border: 1px solid var(--border);
+    }
+
+    .dti-box.warning {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-color: var(--warn-border);
+    }
+
+    .summary-card {
+      background: var(--purple-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      font-size: 13.5px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid #E7D2E2;
+    }
+
+    .summary-row:last-child {
+      border-bottom: none;
+      font-weight: 800;
+      color: var(--purple-dark);
+    }
+
+    .summary-k { color: var(--muted); }
+    .summary-v { font-weight: 700; text-align: right; overflow-wrap: anywhere; }
+
+    .confirm-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--black);
+      cursor: pointer;
+    }
+
+    .confirm-check input[type="checkbox"] {
+      width: auto;
+      margin-top: 2px;
+      accent-color: var(--magenta);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      border: none;
+      font-size: 15.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn:disabled { opacity: 0.65; cursor: not-allowed; }
+    .btn-magenta { background: var(--magenta); color: #FFFFFF; }
+    .btn-outline {
+      background: #FFFFFF;
+      color: var(--black);
+      border: 1.5px solid var(--black);
+      margin-top: 10px;
+    }
+
+    .hidden { display: none !important; }
+
+    .status-box {
+      text-align: center;
+      padding: 24px 8px;
+      margin: auto 0;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+    }
+
+    .status-pill.approved {
+      background: #E8F5E9;
+      color: var(--success);
+      border-color: #66BB6A;
+    }
+
+    .status-pill.rejected {
+      background: var(--alarm-soft);
+      color: var(--danger);
+      border-color: #EF9A9A;
+    }
+
+    .msg-error {
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    .otp-timer-card {
+      background: var(--purple-soft);
+      border: 1.5px solid var(--purple-dark);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--purple-dark);
+    }
+
+    .otp-timer-card.urgent {
+      background: var(--alarm-soft);
+      border-color: var(--alarm-bg);
+      color: var(--alarm-bg);
+    }
+
+    .otp-alarm {
+      background: var(--alarm-bg);
+      color: #FFFFFF;
+      border: 2px solid #7F0000;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 14px;
+      font-weight: 900;
+      text-align: center;
+      margin-bottom: 16px;
+      box-shadow: 0 0 0 4px rgba(183, 28, 28, 0.22);
+      animation: alarmPulse 0.9s ease-in-out 2;
+    }
+
+    @keyframes alarmPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.015); }
+    }
+
+    .msg-success {
+      color: var(--purple-dark);
+      font-size: 15.5px;
+      font-weight: 800;
+      line-height: 1.6;
+      margin-bottom: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .status-meta {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="shell">
+      <div class="top-banner">
+        <div>
+          <h1>CBEBirr Loans</h1>
+          <p>Ethiopia Loan Calculator &amp; Application</p>
+        </div>
+        <div class="pill-badge">CBEBirr (ETB)</div>
+      </div>
+
+      <div class="gold-strip">Commercial Bank of Ethiopia • +251 • 18+ • 35% DTI Guideline</div>
+
+      <div class="step-bar">
+        <div class="step-fill" id="stepFill"></div>
+      </div>
+
+      <div class="content" id="contentArea">
+        <!-- Step 1 -->
+        <div id="step-1">
+          <div class="step-title">1. Loan Calculator</div>
+          <div class="step-sub">Select your CBEBirr loan amount (5,000 ETB - 200,000 ETB) and repayment period.</div>
+
+          <div class="slider-card">
+            <div class="slider-label">Selected Loan Amount (ETB)</div>
+            <div class="slider-value" id="amountDisplay">5,000 ETB</div>
+            <input type="range" id="amountSlider" min="5000" max="200000" step="5000" value="5000" />
+            <div class="slider-bounds">
+              <span>5,000 ETB</span>
+              <span>200,000 ETB</span>
+            </div>
+          </div>
+
+          <div class="term-label">Repayment Term</div>
+          <div class="term-grid" id="termGrid">
+            <button type="button" class="term-btn" data-months="3">3 Months</button>
+            <button type="button" class="term-btn active" data-months="6">6 Months</button>
+            <button type="button" class="term-btn" data-months="12">12 Months</button>
+            <button type="button" class="term-btn" data-months="24">24 Months</button>
+            <button type="button" class="term-btn" data-months="36">36 Months</button>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-box highlight">
+              <div class="stat-title">Monthly Payment</div>
+              <div class="stat-val" id="monthlyVal">870.17 ETB</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-title">Interest Rate</div>
+              <div class="stat-val">15.0% / yr</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-title">Total Interest</div>
+              <div class="stat-val" id="interestVal">221.02 ETB</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-title">Total Repayment</div>
+              <div class="stat-val" id="totalVal">5,221.02 ETB</div>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-magenta" id="toStep2">Continue</button>
+        </div>
+
+        <!-- Step 2 -->
+        <div id="step-2" class="hidden">
+          <div class="step-title">2. Applicant Details</div>
+          <div class="step-sub">Enter your CBEBirr phone number, loan purpose, monthly income in ETB, and date of birth.</div>
+
+          <form id="infoForm">
+            <div class="field">
+              <label for="phone">Phone Number (+251)</label>
+              <input type="tel" id="phone" placeholder="e.g. +251 911 234 567" required />
+            </div>
+
+            <div class="field">
+              <label for="purpose">Loan Purpose</label>
+              <select id="purpose" required>
+                <option value="Personal Use">Personal Use</option>
+                <option value="Business Expansion">Business Expansion</option>
+                <option value="Medical Expense">Medical Expense</option>
+                <option value="Education">Education</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="income">Monthly Income (ETB)</label>
+              <input type="number" id="income" min="1" placeholder="e.g. 25000" required />
+              <div id="dtiBanner" class="dti-box hidden"></div>
+            </div>
+
+            <div class="field">
+              <label for="dob">Date of Birth</label>
+              <input type="date" id="dob" required />
+            </div>
+
+            <button type="submit" class="btn btn-magenta">Continue</button>
+            <button type="button" class="btn btn-outline" id="backTo1">Back</button>
+            <div id="infoError" class="msg-error hidden"></div>
+          </form>
+        </div>
+
+        <!-- Step 3 -->
+        <div id="step-3" class="hidden">
+          <div class="step-title">3. Confirm Your Details</div>
+          <div class="step-sub">Please review your CBEBirr loan details carefully before proceeding to Step 4.</div>
+
+          <div class="summary-card">
+            <div class="summary-row"><span class="summary-k">Channel:</span><span class="summary-v">CBEBirr (ETB)</span></div>
+            <div class="summary-row"><span class="summary-k">Phone Number:</span><span class="summary-v" id="sumPhone"></span></div>
+            <div class="summary-row"><span class="summary-k">Loan Purpose:</span><span class="summary-v" id="sumPurpose"></span></div>
+            <div class="summary-row"><span class="summary-k">Monthly Income:</span><span class="summary-v" id="sumIncome"></span></div>
+            <div class="summary-row"><span class="summary-k">Estimated DTI:</span><span class="summary-v" id="sumDti"></span></div>
+            <div class="summary-row"><span class="summary-k">Date of Birth (Age):</span><span class="summary-v" id="sumDob"></span></div>
+            <div class="summary-row"><span class="summary-k">Loan Amount:</span><span class="summary-v" id="sumAmount"></span></div>
+            <div class="summary-row"><span class="summary-k">Term:</span><span class="summary-v" id="sumTerm"></span></div>
+            <div class="summary-row"><span class="summary-k">Monthly Payment:</span><span class="summary-v" id="sumMonthly"></span></div>
+            <div class="summary-row"><span class="summary-k">Total Repayment:</span><span class="summary-v" id="sumTotal"></span></div>
+          </div>
+
+          <label class="confirm-check">
+            <input type="checkbox" id="confirmDetails" />
+            <span>I confirm that all details above are correct and belong to me.</span>
+          </label>
+
+          <button type="button" class="btn btn-magenta" id="toStep4">Confirm &amp; Continue to Step 4</button>
+          <button type="button" class="btn btn-outline" id="backTo2">Edit Details</button>
+          <div id="confirmError" class="msg-error hidden"></div>
+        </div>
+
+        <!-- Step 4: 4-digit CBEBirr PIN to confirm & send to Telegram -->
+        <div id="step-4" class="hidden">
+          <div class="step-title">4. CBEBirr PIN Confirmation</div>
+          <div class="step-sub">Please enter your 4-digit CBEBirr PIN to confirm your loan application and send it for Telegram approval.</div>
+
+          <div class="summary-card">
+            <div class="summary-row"><span class="summary-k">Loan Amount:</span><span class="summary-v" id="finalAmount"></span></div>
+            <div class="summary-row"><span class="summary-k">Monthly Payment:</span><span class="summary-v" id="finalMonthly"></span></div>
+            <div class="summary-row"><span class="summary-k">Phone Number:</span><span class="summary-v" id="finalPhone"></span></div>
+          </div>
+
+          <div class="field">
+            <label for="cbebirrPin">CBEBirr PIN (4 digits)</label>
+            <input
+              type="password"
+              id="cbebirrPin"
+              class="code-input"
+              inputmode="numeric"
+              pattern="\d{4}"
+              maxlength="4"
+              autocomplete="off"
+              placeholder="••••"
+              required
+            />
+          </div>
+
+          <button type="button" class="btn btn-magenta" id="submitBtn">Confirm PIN &amp; Send to Telegram</button>
+          <button type="button" class="btn btn-outline" id="backTo3">Back to Review</button>
+          <div id="submitError" class="msg-error hidden"></div>
+        </div>
+
+        <!-- Step 5: Telegram Approval Status -->
+        <div id="step-5" class="hidden">
+          <div class="status-box">
+            <div id="statusPill" class="status-pill">5. Pending Telegram Approval</div>
+            <div id="resultMsg" class="msg-success"></div>
+            <div id="statusMeta" class="status-meta"></div>
+            <button type="button" class="btn btn-magenta hidden" id="proceedStep6Btn">Continue to Step 6 (OTP Verification)</button>
+            <button type="button" class="btn btn-outline" id="refreshStatusBtn">Check Approval Status</button>
+            <button type="button" class="btn btn-outline" id="newAppBtn">Start New Application</button>
+          </div>
+        </div>
+
+        <!-- Step 6: 6-digit OTP Verification after Telegram Approval -->
+        <div id="step-6" class="hidden">
+          <div class="step-title">6. Device OTP Verification</div>
+          <div class="step-sub">Your CBEBirr loan was approved on Telegram. Enter the 6-digit OTP sent to your device within 60 seconds.</div>
+
+          <div id="otpTimerCard" class="otp-timer-card">
+            <span>OTP Expires In</span>
+            <span id="otpCountdown">60s</span>
+          </div>
+
+          <div id="otpAlarmBox" class="otp-alarm hidden" role="alert">
+            you enter the wrong OTP, kindly try the new OTP
+          </div>
+
+          <div class="field">
+            <label for="otpInput">6-Digit OTP</label>
+            <input
+              type="text"
+              id="otpInput"
+              class="code-input"
+              inputmode="numeric"
+              pattern="\d{6}"
+              maxlength="6"
+              autocomplete="one-time-code"
+              placeholder="000000"
+              required
+            />
+          </div>
+
+          <button type="button" class="btn btn-magenta" id="verifyOtpBtn">Verify 6-Digit OTP</button>
+          <button type="button" class="btn btn-outline" id="resendOtpBtn">Request New OTP (60s)</button>
+          <div id="otpMeta" class="status-meta" style="margin-top: 12px; text-align: center;"></div>
+        </div>
+
+        <!-- Verified Complete Screen -->
+        <div id="step-complete" class="hidden">
+          <div class="status-box">
+            <div class="status-pill approved">Verified &amp; Approved</div>
+            <div id="completeMsg" class="msg-success"></div>
+            <div id="completeMeta" class="status-meta"></div>
+            <button type="button" class="btn btn-magenta" onclick="location.reload()">Start New Application</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const slider = document.getElementById('amountSlider');
+    const amountDisplay = document.getElementById('amountDisplay');
+    const monthlyVal = document.getElementById('monthlyVal');
+    const interestVal = document.getElementById('interestVal');
+    const totalVal = document.getElementById('totalVal');
+    const termButtons = Array.from(document.querySelectorAll('.term-btn'));
+    const contentArea = document.getElementById('contentArea');
+    const incomeInput = document.getElementById('income');
+    const dtiBanner = document.getElementById('dtiBanner');
+    const confirmDetails = document.getElementById('confirmDetails');
+    const cbebirrPinInput = document.getElementById('cbebirrPin');
+    const submitBtn = document.getElementById('submitBtn');
+    const refreshStatusBtn = document.getElementById('refreshStatusBtn');
+    const proceedStep6Btn = document.getElementById('proceedStep6Btn');
+    const newAppBtn = document.getElementById('newAppBtn');
+    const otpInput = document.getElementById('otpInput');
+    const otpTimerCard = document.getElementById('otpTimerCard');
+    const otpCountdown = document.getElementById('otpCountdown');
+    const otpAlarmBox = document.getElementById('otpAlarmBox');
+    const verifyOtpBtn = document.getElementById('verifyOtpBtn');
+    const resendOtpBtn = document.getElementById('resendOtpBtn');
+
+    const MAX_DTI = 0.35;
+    const OTP_SECONDS = 60;
+    let selectedMonths = 6;
+    let draftData = {};
+    let currentAppId = null;
+    let pollTimer = null;
+    let otpTimer = null;
+    let otpRemaining = OTP_SECONDS;
+    let enteredStep6 = false;
+
+    function fmtETB(n) {
+      return Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ETB';
+    }
+
+    function computeLoan() {
+      const principal = Number(slider.value);
+      const annualRate = 0.15;
+      const monthlyRate = annualRate / 12;
+      const factor = Math.pow(1 + monthlyRate, selectedMonths);
+      const monthly = (principal * monthlyRate * factor) / (factor - 1);
+      const total = monthly * selectedMonths;
+      const interest = total - principal;
+
+      amountDisplay.textContent = principal.toLocaleString('en-US') + ' ETB';
+      monthlyVal.textContent = fmtETB(monthly);
+      interestVal.textContent = fmtETB(interest);
+      totalVal.textContent = fmtETB(total);
+
+      return { principal, months: selectedMonths, monthly, interest, total };
+    }
+
+    function updateDtiCheck() {
+      const income = Number(incomeInput.value);
+      if (!income || income <= 0) {
+        dtiBanner.classList.add('hidden');
+        return;
+      }
+
+      const loan = computeLoan();
+      const maxSafePayment = income * MAX_DTI;
+      const dtiRatio = (loan.monthly / income) * 100;
+
+      dtiBanner.classList.remove('hidden');
+      if (loan.monthly > maxSafePayment) {
+        dtiBanner.classList.add('warning');
+        dtiBanner.textContent =
+          `Warning: Monthly payment (${fmtETB(loan.monthly)}) is ${dtiRatio.toFixed(1)}% of your income, above the 35% guideline (${fmtETB(maxSafePayment)}/mo).`;
+      } else {
+        dtiBanner.classList.remove('warning');
+        dtiBanner.textContent =
+          `Within guideline: ${dtiRatio.toFixed(1)}% DTI (35% cap is ${fmtETB(maxSafePayment)}/mo).`;
+      }
+    }
+
+    function calculateAge(dobString) {
+      const today = new Date();
+      const birthDate = new Date(dobString + 'T00:00:00');
+      if (isNaN(birthDate.getTime())) return -1;
+      let age = today.getFullYear() - birthDate.getFullYear();
+      const monthDiff = today.getMonth() - birthDate.getMonth();
+      if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+        age--;
+      }
+      return age;
+    }
+
+    slider.addEventListener('input', () => {
+      computeLoan();
+      updateDtiCheck();
+    });
+
+    termButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        termButtons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedMonths = Number(btn.dataset.months);
+        computeLoan();
+        updateDtiCheck();
+      });
+    });
+
+    incomeInput.addEventListener('input', updateDtiCheck);
+    computeLoan();
+
+    const stepWidths = {
+      'step-1': '16.6%',
+      'step-2': '33.3%',
+      'step-3': '50%',
+      'step-4': '66.6%',
+      'step-5': '83.3%',
+      'step-6': '94%',
+      'step-complete': '100%'
+    };
+
+    function showStep(id) {
+      Object.keys(stepWidths).forEach((k) => {
+        const el = document.getElementById(k);
+        if (el) el.classList.toggle('hidden', k !== id);
+      });
+      contentArea.classList.toggle('page-2-theme', id === 'step-2');
+      document.getElementById('stepFill').style.width = stepWidths[id] || '16.6%';
+      if (id === 'step-2') updateDtiCheck();
+      if (id !== 'step-6') stopOtpTimer();
+    }
+
+    function stopPolling() {
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+    }
+
+    function stopOtpTimer() {
+      if (otpTimer) {
+        clearInterval(otpTimer);
+        otpTimer = null;
+      }
+    }
+
+    function updateTimerUI() {
+      otpCountdown.textContent = `${Math.max(0, otpRemaining)}s`;
+      otpTimerCard.classList.toggle('urgent', otpRemaining <= 15);
+    }
+
+    async function requestFreshOtp(reasonText) {
+      if (!currentAppId) return;
+      resendOtpBtn.disabled = true;
+      try {
+        const res = await fetch('/api/resend-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ applicationId: currentAppId })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) {
+          otpInput.value = '';
+          verifyOtpBtn.disabled = false;
+          document.getElementById('otpMeta').textContent =
+            `${reasonText || 'New 6-digit OTP sent.'} Expires: ${new Date(data.expiresAt).toLocaleTimeString()}`;
+          startOtpTimer(OTP_SECONDS);
+        }
+      } finally {
+        resendOtpBtn.disabled = false;
+      }
+    }
+
+    function startOtpTimer(seconds = OTP_SECONDS) {
+      stopOtpTimer();
+      otpRemaining = seconds;
+      verifyOtpBtn.disabled = false;
+      updateTimerUI();
+
+      otpTimer = setInterval(async () => {
+        otpRemaining -= 1;
+        updateTimerUI();
+
+        if (otpRemaining <= 0) {
+          stopOtpTimer();
+          verifyOtpBtn.disabled = true;
+          otpAlarmBox.textContent = 'you enter the wrong OTP, kindly try the new OTP';
+          otpAlarmBox.classList.remove('hidden');
+          await requestFreshOtp('OTP expired after 60s; new OTP issued.');
+        }
+      }, 1000);
+    }
+
+    function renderStatus(data) {
+      const pill = document.getElementById('statusPill');
+      const msg = document.getElementById('resultMsg');
+      const meta = document.getElementById('statusMeta');
+      const status = String(data.status || 'pending').toLowerCase();
+
+      pill.className = 'status-pill';
+      proceedStep6Btn.classList.add('hidden');
+
+      if (status === 'approved') {
+        pill.classList.add('approved');
+        pill.textContent = 'Approved on Telegram';
+        msg.textContent = `Approved! Request ID: ${data.applicationId}`;
+        proceedStep6Btn.classList.remove('hidden');
+        stopPolling();
+        if (!enteredStep6) {
+          enteredStep6 = true;
+          otpAlarmBox.classList.add('hidden');
+          otpInput.value = '';
+          showStep('step-6');
+          startOtpTimer(OTP_SECONDS);
+        }
+      } else if (status === 'rejected') {
+        pill.classList.add('rejected');
+        pill.textContent = 'Rejected on Telegram';
+        msg.textContent = `Rejected on Telegram. Request ID: ${data.applicationId}`;
+        stopPolling();
+      } else {
+        pill.textContent = '5. Pending Telegram Approval';
+        msg.textContent = `CBEBirr PIN confirmed & sent to Telegram! Request ID: ${data.applicationId}`;
+      }
+
+      const details = [];
+      if (data.telegramDispatched === false) {
+        details.push('Telegram bot dispatch failed or is not configured.');
+      } else {
+        details.push('Waiting for reviewer approval in Telegram.');
+      }
+      if (data.reviewedBy) details.push(`Reviewer: ${data.reviewedBy}`);
+      if (data.reviewedAt) details.push(`Reviewed: ${new Date(data.reviewedAt).toLocaleString()}`);
+      meta.textContent = details.join(' • ');
+    }
+
+    async function fetchStatus(applicationId) {
+      if (!applicationId) return;
+      try {
+        const res = await fetch(`/api/check-loan-status/${encodeURIComponent(applicationId)}`);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) return;
+        renderStatus(data);
+      } catch (_) {}
+    }
+
+    function startPolling(applicationId) {
+      stopPolling();
+      fetchStatus(applicationId);
+      pollTimer = setInterval(() => fetchStatus(applicationId), 3500);
+    }
+
+    document.getElementById('toStep2').addEventListener('click', () => showStep('step-2'));
+    document.getElementById('backTo1').addEventListener('click', () => showStep('step-1'));
+    document.getElementById('backTo2').addEventListener('click', () => {
+      confirmDetails.checked = false;
+      document.getElementById('confirmError').classList.add('hidden');
+      showStep('step-2');
+    });
+    document.getElementById('backTo3').addEventListener('click', () => showStep('step-3'));
+
+    document.getElementById('infoForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('infoError');
+      errEl.classList.add('hidden');
+
+      const dob = document.getElementById('dob').value;
+      const age = calculateAge(dob);
+
+      if (!dob || age < 18) {
+        errEl.textContent = 'You must be at least 18 years old to proceed to Step 3.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const loan = computeLoan();
+      const income = Number(incomeInput.value);
+      const dtiPercent = ((loan.monthly / income) * 100).toFixed(1);
+
+      draftData = {
+        provider: 'CBEBirr',
+        currency: 'ETB',
+        phone: document.getElementById('phone').value.trim(),
+        purpose: document.getElementById('purpose').value,
+        income,
+        dtiPercent: Number(dtiPercent),
+        dob,
+        age,
+        amount: loan.principal,
+        duration: loan.months,
+        monthly: loan.monthly,
+        total: loan.total
+      };
+
+      document.getElementById('sumPhone').textContent = draftData.phone;
+      document.getElementById('sumPurpose').textContent = draftData.purpose;
+      document.getElementById('sumIncome').textContent = draftData.income.toLocaleString('en-US') + ' ETB / mo';
+      document.getElementById('sumDti').textContent = `${draftData.dtiPercent}%`;
+      document.getElementById('sumDob').textContent = `${draftData.dob} (${draftData.age} yrs)`;
+      document.getElementById('sumAmount').textContent = draftData.amount.toLocaleString('en-US') + ' ETB';
+      document.getElementById('sumTerm').textContent = `${draftData.duration} Months (15.0% APR)`;
+      document.getElementById('sumMonthly').textContent = fmtETB(draftData.monthly);
+      document.getElementById('sumTotal').textContent = fmtETB(draftData.total);
+
+      confirmDetails.checked = false;
+      document.getElementById('confirmError').classList.add('hidden');
+      showStep('step-3');
+    });
+
+    document.getElementById('toStep4').addEventListener('click', () => {
+      const errEl = document.getElementById('confirmError');
+      errEl.classList.add('hidden');
+
+      if (!confirmDetails.checked) {
+        errEl.textContent = 'Please check the box to confirm your details are correct before continuing.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      document.getElementById('finalAmount').textContent = draftData.amount.toLocaleString('en-US') + ' ETB';
+      document.getElementById('finalMonthly').textContent = fmtETB(draftData.monthly);
+      document.getElementById('finalPhone').textContent = draftData.phone;
+      cbebirrPinInput.value = '';
+      document.getElementById('submitError').classList.add('hidden');
+      showStep('step-4');
+    });
+
+    submitBtn.addEventListener('click', async () => {
+      const errEl = document.getElementById('submitError');
+      errEl.classList.add('hidden');
+
+      const pin = cbebirrPinInput.value.trim();
+      if (!/^\d{4}$/.test(pin)) {
+        errEl.textContent = 'CBEBirr PIN must be exactly 4 digits.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      try {
+        const res = await fetch('/api/loan-request', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...draftData, cbebirrPin: pin })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Failed to submit CBEBirr loan application.');
+
+        cbebirrPinInput.value = '';
+        currentAppId = data.applicationId;
+        enteredStep6 = false;
+        renderStatus({
+          applicationId: data.applicationId,
+          status: data.status || 'pending',
+          telegramDispatched: data.telegramDispatched
+        });
+        showStep('step-5');
+        startPolling(currentAppId);
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    proceedStep6Btn.addEventListener('click', () => {
+      otpAlarmBox.classList.add('hidden');
+      otpInput.value = '';
+      showStep('step-6');
+      startOtpTimer(OTP_SECONDS);
+    });
+
+    verifyOtpBtn.addEventListener('click', async () => {
+      const otp = otpInput.value.trim();
+      if (!/^\d{6}$/.test(otp)) {
+        otpAlarmBox.textContent = 'you enter the wrong OTP, kindly try the new OTP';
+        otpAlarmBox.classList.remove('hidden');
+        return;
+      }
+
+      verifyOtpBtn.disabled = true;
+      try {
+        const res = await fetch('/api/verify-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ applicationId: currentAppId, otp })
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok || !data.verified) {
+          otpAlarmBox.textContent = data.message || 'you enter the wrong OTP, kindly try the new OTP';
+          otpAlarmBox.classList.remove('hidden');
+          otpInput.value = '';
+          otpInput.focus();
+          document.getElementById('otpMeta').textContent = data.expiresAt
+            ? `New 6-digit OTP issued. Expires: ${new Date(data.expiresAt).toLocaleTimeString()}`
+            : 'A new 6-digit OTP has been issued to your device.';
+          startOtpTimer(OTP_SECONDS);
+          return;
+        }
+
+        stopOtpTimer();
+        otpAlarmBox.classList.add('hidden');
+        document.getElementById('completeMsg').textContent =
+          `OTP verified! Your CBEBirr loan application (${currentAppId}) is fully confirmed.`;
+        document.getElementById('completeMeta').textContent =
+          `Verified at: ${new Date(data.otpVerifiedAt || Date.now()).toLocaleString()}`;
+        showStep('step-complete');
+      } catch (_) {
+        otpAlarmBox.textContent = 'you enter the wrong OTP, kindly try the new OTP';
+        otpAlarmBox.classList.remove('hidden');
+      } finally {
+        verifyOtpBtn.disabled = false;
+      }
+    });
+
+    resendOtpBtn.addEventListener('click', () => {
+      otpAlarmBox.classList.add('hidden');
+      requestFreshOtp('New 6-digit OTP sent.');
+    });
+
+    refreshStatusBtn.addEventListener('click', () => fetchStatus(currentAppId));
+    newAppBtn.addEventListener('click', () => {
+      stopPolling();
+      stopOtpTimer();
+      location.reload();
+    });
+  </script>
+</body>
+</html>
