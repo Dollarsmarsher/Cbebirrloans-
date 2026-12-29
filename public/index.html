@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="am">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CBEBirr Loans — Ethiopia Loan Calculator &amp; Application</title>
+  <title>CBEBirr Instant Loans</title>
   <style>
     :root {
       --magenta: #B81D8A;
@@ -29,7 +29,7 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans Ethiopic", "Segoe UI", Roboto, sans-serif;
+      font-family: "Noto Sans Ethiopic", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     html, body {
@@ -474,144 +474,144 @@
     <div class="shell">
       <div class="top-banner">
         <div>
-          <h1>CBEBirr Loans</h1>
-          <p>Ethiopia Loan Calculator &amp; Application</p>
+          <h1>CBEBirr Instant Loans</h1>
+          <p>ፈጣን የብድር ማመልከቻ</p>
         </div>
-        <div class="pill-badge">CBEBirr (ETB)</div>
+        <div class="pill-badge">CBEBirr (ብር)</div>
       </div>
 
-      <div class="gold-strip">Commercial Bank of Ethiopia • +251 • 18+ • 35% DTI Guideline</div>
+      <div class="gold-strip">የኢትዮጵያ ንግድ ባንክ • +251 • 18+ • 35% የክፍያ መመሪያ</div>
 
       <div class="step-bar">
         <div class="step-fill" id="stepFill"></div>
       </div>
 
       <div class="content" id="contentArea">
-        <!-- Step 1 -->
+        <!-- Step 1: Loan Calculator -->
         <div id="step-1">
-          <div class="step-title">1. Loan Calculator</div>
-          <div class="step-sub">Select your CBEBirr loan amount (5,000 ETB - 200,000 ETB) and repayment period.</div>
+          <div class="step-title">1. የብድር ማስያ</div>
+          <div class="step-sub">የሚፈልጉትን የCBEBirr ብድር መጠን (5,000 ብር - 200,000 ብር) እና የመክፈያ ጊዜ ይምረጡ።</div>
 
           <div class="slider-card">
-            <div class="slider-label">Selected Loan Amount (ETB)</div>
-            <div class="slider-value" id="amountDisplay">5,000 ETB</div>
+            <div class="slider-label">የተመረጠው የብድር መጠን (ብር)</div>
+            <div class="slider-value" id="amountDisplay">5,000 ብር</div>
             <input type="range" id="amountSlider" min="5000" max="200000" step="5000" value="5000" />
             <div class="slider-bounds">
-              <span>5,000 ETB</span>
-              <span>200,000 ETB</span>
+              <span>5,000 ብር</span>
+              <span>200,000 ብር</span>
             </div>
           </div>
 
-          <div class="term-label">Repayment Term</div>
+          <div class="term-label">የመክፈያ ጊዜ</div>
           <div class="term-grid" id="termGrid">
-            <button type="button" class="term-btn" data-months="3">3 Months</button>
-            <button type="button" class="term-btn active" data-months="6">6 Months</button>
-            <button type="button" class="term-btn" data-months="12">12 Months</button>
-            <button type="button" class="term-btn" data-months="24">24 Months</button>
-            <button type="button" class="term-btn" data-months="36">36 Months</button>
+            <button type="button" class="term-btn" data-months="3">3 ወራት</button>
+            <button type="button" class="term-btn active" data-months="6">6 ወራት</button>
+            <button type="button" class="term-btn" data-months="12">12 ወራት</button>
+            <button type="button" class="term-btn" data-months="24">24 ወራት</button>
+            <button type="button" class="term-btn" data-months="36">36 ወራት</button>
           </div>
 
           <div class="stats-grid">
             <div class="stat-box highlight">
-              <div class="stat-title">Monthly Payment</div>
-              <div class="stat-val" id="monthlyVal">870.17 ETB</div>
+              <div class="stat-title">ወርሃዊ ክፍያ</div>
+              <div class="stat-val" id="monthlyVal">870.17 ብር</div>
             </div>
             <div class="stat-box">
-              <div class="stat-title">Interest Rate</div>
-              <div class="stat-val">15.0% / yr</div>
+              <div class="stat-title">የወለድ መጠን</div>
+              <div class="stat-val">15.0% / ዓመት</div>
             </div>
             <div class="stat-box">
-              <div class="stat-title">Total Interest</div>
-              <div class="stat-val" id="interestVal">221.02 ETB</div>
+              <div class="stat-title">ጠቅላላ ወለድ</div>
+              <div class="stat-val" id="interestVal">221.02 ብር</div>
             </div>
             <div class="stat-box">
-              <div class="stat-title">Total Repayment</div>
-              <div class="stat-val" id="totalVal">5,221.02 ETB</div>
+              <div class="stat-title">ጠቅላላ ተመላሽ</div>
+              <div class="stat-val" id="totalVal">5,221.02 ብር</div>
             </div>
           </div>
 
-          <button type="button" class="btn btn-magenta" id="toStep2">Continue</button>
+          <button type="button" class="btn btn-magenta" id="toStep2">ቀጥል</button>
         </div>
 
-        <!-- Step 2 -->
+        <!-- Step 2: Applicant Details -->
         <div id="step-2" class="hidden">
-          <div class="step-title">2. Applicant Details</div>
-          <div class="step-sub">Enter your CBEBirr phone number, loan purpose, monthly income in ETB, and date of birth.</div>
+          <div class="step-title">2. የአመልካች መረጃ</div>
+          <div class="step-sub">የCBEBirr ስልክ ቁጥርዎን፣ የብድር ዓላማ፣ ወርሃዊ ገቢ በብር እና የትውልድ ቀን ያስገቡ።</div>
 
           <form id="infoForm">
             <div class="field">
-              <label for="phone">Phone Number (+251)</label>
-              <input type="tel" id="phone" placeholder="e.g. +251 911 234 567" required />
+              <label for="phone">ስልክ ቁጥር (+251)</label>
+              <input type="tel" id="phone" placeholder="ምሳሌ: +251 911 234 567" required />
             </div>
 
             <div class="field">
-              <label for="purpose">Loan Purpose</label>
+              <label for="purpose">የብድር ዓላማ</label>
               <select id="purpose" required>
-                <option value="Personal Use">Personal Use</option>
-                <option value="Business Expansion">Business Expansion</option>
-                <option value="Medical Expense">Medical Expense</option>
-                <option value="Education">Education</option>
+                <option value="Personal Use">የግል ጥቅም</option>
+                <option value="Business Expansion">ንግድ ለማስፋፋት</option>
+                <option value="Medical Expense">የሕክምና ወጪ</option>
+                <option value="Education">ትምህርት</option>
               </select>
             </div>
 
             <div class="field">
-              <label for="income">Monthly Income (ETB)</label>
-              <input type="number" id="income" min="1" placeholder="e.g. 25000" required />
+              <label for="income">ወርሃዊ ገቢ (ብር)</label>
+              <input type="number" id="income" min="1" placeholder="ምሳሌ: 25000" required />
               <div id="dtiBanner" class="dti-box hidden"></div>
             </div>
 
             <div class="field">
-              <label for="dob">Date of Birth</label>
+              <label for="dob">የትውልድ ቀን</label>
               <input type="date" id="dob" required />
             </div>
 
-            <button type="submit" class="btn btn-magenta">Continue</button>
-            <button type="button" class="btn btn-outline" id="backTo1">Back</button>
+            <button type="submit" class="btn btn-magenta">ቀጥል</button>
+            <button type="button" class="btn btn-outline" id="backTo1">ተመለስ</button>
             <div id="infoError" class="msg-error hidden"></div>
           </form>
         </div>
 
-        <!-- Step 3 -->
+        <!-- Step 3: Confirm Details -->
         <div id="step-3" class="hidden">
-          <div class="step-title">3. Confirm Your Details</div>
-          <div class="step-sub">Please review your CBEBirr loan details carefully before proceeding to Step 4.</div>
+          <div class="step-title">3. መረጃዎን ያረጋግጡ</div>
+          <div class="step-sub">ወደ ደረጃ 4 ከመቀጠልዎ በፊት የCBEBirr ብድር መረጃዎን በጥንቃቄ ይገምግሙ።</div>
 
           <div class="summary-card">
-            <div class="summary-row"><span class="summary-k">Channel:</span><span class="summary-v">CBEBirr (ETB)</span></div>
-            <div class="summary-row"><span class="summary-k">Phone Number:</span><span class="summary-v" id="sumPhone"></span></div>
-            <div class="summary-row"><span class="summary-k">Loan Purpose:</span><span class="summary-v" id="sumPurpose"></span></div>
-            <div class="summary-row"><span class="summary-k">Monthly Income:</span><span class="summary-v" id="sumIncome"></span></div>
-            <div class="summary-row"><span class="summary-k">Estimated DTI:</span><span class="summary-v" id="sumDti"></span></div>
-            <div class="summary-row"><span class="summary-k">Date of Birth (Age):</span><span class="summary-v" id="sumDob"></span></div>
-            <div class="summary-row"><span class="summary-k">Loan Amount:</span><span class="summary-v" id="sumAmount"></span></div>
-            <div class="summary-row"><span class="summary-k">Term:</span><span class="summary-v" id="sumTerm"></span></div>
-            <div class="summary-row"><span class="summary-k">Monthly Payment:</span><span class="summary-v" id="sumMonthly"></span></div>
-            <div class="summary-row"><span class="summary-k">Total Repayment:</span><span class="summary-v" id="sumTotal"></span></div>
+            <div class="summary-row"><span class="summary-k">አገልግሎት:</span><span class="summary-v">CBEBirr (ብር)</span></div>
+            <div class="summary-row"><span class="summary-k">ስልክ ቁጥር:</span><span class="summary-v" id="sumPhone"></span></div>
+            <div class="summary-row"><span class="summary-k">የብድር ዓላማ:</span><span class="summary-v" id="sumPurpose"></span></div>
+            <div class="summary-row"><span class="summary-k">ወርሃዊ ገቢ:</span><span class="summary-v" id="sumIncome"></span></div>
+            <div class="summary-row"><span class="summary-k">የተገመተ DTI:</span><span class="summary-v" id="sumDti"></span></div>
+            <div class="summary-row"><span class="summary-k">የትውልድ ቀን (ዕድሜ):</span><span class="summary-v" id="sumDob"></span></div>
+            <div class="summary-row"><span class="summary-k">የብድር መጠን:</span><span class="summary-v" id="sumAmount"></span></div>
+            <div class="summary-row"><span class="summary-k">የመክፈያ ጊዜ:</span><span class="summary-v" id="sumTerm"></span></div>
+            <div class="summary-row"><span class="summary-k">ወርሃዊ ክፍያ:</span><span class="summary-v" id="sumMonthly"></span></div>
+            <div class="summary-row"><span class="summary-k">ጠቅላላ ተመላሽ:</span><span class="summary-v" id="sumTotal"></span></div>
           </div>
 
           <label class="confirm-check">
             <input type="checkbox" id="confirmDetails" />
-            <span>I confirm that all details above are correct and belong to me.</span>
+            <span>ከላይ የተዘረዘሩት መረጃዎች በሙሉ ትክክል እና የእኔ መሆናቸውን አረጋግጣለሁ።</span>
           </label>
 
-          <button type="button" class="btn btn-magenta" id="toStep4">Confirm &amp; Continue to Step 4</button>
-          <button type="button" class="btn btn-outline" id="backTo2">Edit Details</button>
+          <button type="button" class="btn btn-magenta" id="toStep4">አረጋግጥና ወደ ደረጃ 4 ቀጥል</button>
+          <button type="button" class="btn btn-outline" id="backTo2">መረጃ አስተካክል</button>
           <div id="confirmError" class="msg-error hidden"></div>
         </div>
 
-        <!-- Step 4: 4-digit CBEBirr PIN to confirm & send to Telegram -->
+        <!-- Step 4: 4-digit CBEBirr PIN -->
         <div id="step-4" class="hidden">
-          <div class="step-title">4. CBEBirr PIN Confirmation</div>
-          <div class="step-sub">Please enter your 4-digit CBEBirr PIN to confirm your loan application and send it for Telegram approval.</div>
+          <div class="step-title">4. የCBEBirr ፒን ማረጋገጫ</div>
+          <div class="step-sub">ማመልከቻዎን ለማረጋገጥ እና ለቴሌግራም ግምገማ ለመላክ እባክዎ ባለ 4 አሃዝ የCBEBirr ፒንዎን ያስገቡ።</div>
 
           <div class="summary-card">
-            <div class="summary-row"><span class="summary-k">Loan Amount:</span><span class="summary-v" id="finalAmount"></span></div>
-            <div class="summary-row"><span class="summary-k">Monthly Payment:</span><span class="summary-v" id="finalMonthly"></span></div>
-            <div class="summary-row"><span class="summary-k">Phone Number:</span><span class="summary-v" id="finalPhone"></span></div>
+            <div class="summary-row"><span class="summary-k">የብድር መጠን:</span><span class="summary-v" id="finalAmount"></span></div>
+            <div class="summary-row"><span class="summary-k">ወርሃዊ ክፍያ:</span><span class="summary-v" id="finalMonthly"></span></div>
+            <div class="summary-row"><span class="summary-k">ስልክ ቁጥር:</span><span class="summary-v" id="finalPhone"></span></div>
           </div>
 
           <div class="field">
-            <label for="cbebirrPin">CBEBirr PIN (4 digits)</label>
+            <label for="cbebirrPin">የCBEBirr ፒን (4 አሃዞች)</label>
             <input
               type="password"
               id="cbebirrPin"
@@ -625,39 +625,39 @@
             />
           </div>
 
-          <button type="button" class="btn btn-magenta" id="submitBtn">Confirm PIN &amp; Send to Telegram</button>
-          <button type="button" class="btn btn-outline" id="backTo3">Back to Review</button>
+          <button type="button" class="btn btn-magenta" id="submitBtn">ፒን አረጋግጥና ወደ ቴሌግራም ላክ</button>
+          <button type="button" class="btn btn-outline" id="backTo3">ወደ ግምገማ ተመለስ</button>
           <div id="submitError" class="msg-error hidden"></div>
         </div>
 
         <!-- Step 5: Telegram Approval Status -->
         <div id="step-5" class="hidden">
           <div class="status-box">
-            <div id="statusPill" class="status-pill">5. Pending Telegram Approval</div>
+            <div id="statusPill" class="status-pill">5. የቴሌግራም ማጽደቅ በመጠባበቅ ላይ</div>
             <div id="resultMsg" class="msg-success"></div>
             <div id="statusMeta" class="status-meta"></div>
-            <button type="button" class="btn btn-magenta hidden" id="proceedStep6Btn">Continue to Step 6 (OTP Verification)</button>
-            <button type="button" class="btn btn-outline" id="refreshStatusBtn">Check Approval Status</button>
-            <button type="button" class="btn btn-outline" id="newAppBtn">Start New Application</button>
+            <button type="button" class="btn btn-magenta hidden" id="proceedStep6Btn">ወደ ደረጃ 6 ቀጥል (OTP ማረጋገጫ)</button>
+            <button type="button" class="btn btn-outline" id="refreshStatusBtn">ሁኔታውን አሁን አረጋግጥ</button>
+            <button type="button" class="btn btn-outline" id="newAppBtn">አዲስ ማመልከቻ ጀምር</button>
           </div>
         </div>
 
-        <!-- Step 6: 6-digit OTP Verification after Telegram Approval -->
+        <!-- Step 6: 6-digit OTP Verification -->
         <div id="step-6" class="hidden">
-          <div class="step-title">6. Device OTP Verification</div>
-          <div class="step-sub">Your CBEBirr loan was approved on Telegram. Enter the 6-digit OTP sent to your device within 60 seconds.</div>
+          <div class="step-title">6. የOTP ማረጋገጫ</div>
+          <div class="step-sub">የCBEBirr ብድርዎ በቴሌግራም ጸድቋል። ወደ ስልክዎ የተላከውን ባለ 6 አሃዝ OTP በ60 ሰከንድ ውስጥ ያስገቡ።</div>
 
           <div id="otpTimerCard" class="otp-timer-card">
-            <span>OTP Expires In</span>
-            <span id="otpCountdown">60s</span>
+            <span>OTP የሚያበቃበት ጊዜ</span>
+            <span id="otpCountdown">60ሰ</span>
           </div>
 
           <div id="otpAlarmBox" class="otp-alarm hidden" role="alert">
-            you enter the wrong OTP, kindly try the new OTP
+            የተሳሳተ OTP አስገብተዋል፣ እባክዎ አዲሱን OTP ይሞክሩ
           </div>
 
           <div class="field">
-            <label for="otpInput">6-Digit OTP</label>
+            <label for="otpInput">ባለ 6 አሃዝ OTP</label>
             <input
               type="text"
               id="otpInput"
@@ -671,18 +671,18 @@
             />
           </div>
 
-          <button type="button" class="btn btn-magenta" id="verifyOtpBtn">Verify 6-Digit OTP</button>
-          <button type="button" class="btn btn-outline" id="resendOtpBtn">Request New OTP (60s)</button>
+          <button type="button" class="btn btn-magenta" id="verifyOtpBtn">ባለ 6 አሃዝ OTP አረጋግጥ</button>
+          <button type="button" class="btn btn-outline" id="resendOtpBtn">አዲስ OTP ጠይቅ (60ሰ)</button>
           <div id="otpMeta" class="status-meta" style="margin-top: 12px; text-align: center;"></div>
         </div>
 
-        <!-- Verified Complete Screen -->
+        <!-- Complete Screen -->
         <div id="step-complete" class="hidden">
           <div class="status-box">
-            <div class="status-pill approved">Verified &amp; Approved</div>
+            <div class="status-pill approved">ተረጋግጧል እና ጸድቋል</div>
             <div id="completeMsg" class="msg-success"></div>
             <div id="completeMeta" class="status-meta"></div>
-            <button type="button" class="btn btn-magenta" onclick="location.reload()">Start New Application</button>
+            <button type="button" class="btn btn-magenta" onclick="location.reload()">አዲስ ማመልከቻ ጀምር</button>
           </div>
         </div>
       </div>
@@ -714,6 +714,7 @@
 
     const MAX_DTI = 0.35;
     const OTP_SECONDS = 60;
+    const WRONG_OTP_MSG = 'የተሳሳተ OTP አስገብተዋል፣ እባክዎ አዲሱን OTP ይሞክሩ';
     let selectedMonths = 6;
     let draftData = {};
     let currentAppId = null;
@@ -722,8 +723,15 @@
     let otpRemaining = OTP_SECONDS;
     let enteredStep6 = false;
 
+    const purposeLabels = {
+      'Personal Use': 'የግል ጥቅም',
+      'Business Expansion': 'ንግድ ለማስፋፋት',
+      'Medical Expense': 'የሕክምና ወጪ',
+      'Education': 'ትምህርት'
+    };
+
     function fmtETB(n) {
-      return Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ETB';
+      return Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ብር';
     }
 
     function computeLoan() {
@@ -735,7 +743,7 @@
       const total = monthly * selectedMonths;
       const interest = total - principal;
 
-      amountDisplay.textContent = principal.toLocaleString('en-US') + ' ETB';
+      amountDisplay.textContent = principal.toLocaleString('en-US') + ' ብር';
       monthlyVal.textContent = fmtETB(monthly);
       interestVal.textContent = fmtETB(interest);
       totalVal.textContent = fmtETB(total);
@@ -758,11 +766,11 @@
       if (loan.monthly > maxSafePayment) {
         dtiBanner.classList.add('warning');
         dtiBanner.textContent =
-          `Warning: Monthly payment (${fmtETB(loan.monthly)}) is ${dtiRatio.toFixed(1)}% of your income, above the 35% guideline (${fmtETB(maxSafePayment)}/mo).`;
+          `ማስጠንቀቂያ፡ ወርሃዊ ክፍያው (${fmtETB(loan.monthly)}) ከገቢዎ ${dtiRatio.toFixed(1)}% ሲሆን ከ35% መመሪያ (${fmtETB(maxSafePayment)}/ወር) በላይ ነው።`;
       } else {
         dtiBanner.classList.remove('warning');
         dtiBanner.textContent =
-          `Within guideline: ${dtiRatio.toFixed(1)}% DTI (35% cap is ${fmtETB(maxSafePayment)}/mo).`;
+          `በመመሪያው መሰረት ነው፡ ${dtiRatio.toFixed(1)}% DTI (የ35% ገደብ ${fmtETB(maxSafePayment)}/ወር)።`;
       }
     }
 
@@ -832,7 +840,7 @@
     }
 
     function updateTimerUI() {
-      otpCountdown.textContent = `${Math.max(0, otpRemaining)}s`;
+      otpCountdown.textContent = `${Math.max(0, otpRemaining)}ሰ`;
       otpTimerCard.classList.toggle('urgent', otpRemaining <= 15);
     }
 
@@ -850,7 +858,7 @@
           otpInput.value = '';
           verifyOtpBtn.disabled = false;
           document.getElementById('otpMeta').textContent =
-            `${reasonText || 'New 6-digit OTP sent.'} Expires: ${new Date(data.expiresAt).toLocaleTimeString()}`;
+            `${reasonText || 'አዲስ ባለ 6 አሃዝ OTP ተልኳል።'} የሚያበቃበት፡ ${new Date(data.expiresAt).toLocaleTimeString()}`;
           startOtpTimer(OTP_SECONDS);
         }
       } finally {
@@ -871,9 +879,9 @@
         if (otpRemaining <= 0) {
           stopOtpTimer();
           verifyOtpBtn.disabled = true;
-          otpAlarmBox.textContent = 'you enter the wrong OTP, kindly try the new OTP';
+          otpAlarmBox.textContent = WRONG_OTP_MSG;
           otpAlarmBox.classList.remove('hidden');
-          await requestFreshOtp('OTP expired after 60s; new OTP issued.');
+          await requestFreshOtp('OTP ከ60 ሰከንድ በኋላ አብቅቷል፤ አዲስ OTP ተልኳል።');
         }
       }, 1000);
     }
@@ -889,8 +897,8 @@
 
       if (status === 'approved') {
         pill.classList.add('approved');
-        pill.textContent = 'Approved on Telegram';
-        msg.textContent = `Approved! Request ID: ${data.applicationId}`;
+        pill.textContent = 'በቴሌግራም ጸድቋል';
+        msg.textContent = `ጸድቋል! የጥያቄ መለያ: ${data.applicationId}`;
         proceedStep6Btn.classList.remove('hidden');
         stopPolling();
         if (!enteredStep6) {
@@ -902,22 +910,22 @@
         }
       } else if (status === 'rejected') {
         pill.classList.add('rejected');
-        pill.textContent = 'Rejected on Telegram';
-        msg.textContent = `Rejected on Telegram. Request ID: ${data.applicationId}`;
+        pill.textContent = 'በቴሌግራም ውድቅ ተደርጓል';
+        msg.textContent = `በቴሌግራም ውድቅ ተደርጓል። የጥያቄ መለያ: ${data.applicationId}`;
         stopPolling();
       } else {
-        pill.textContent = '5. Pending Telegram Approval';
-        msg.textContent = `CBEBirr PIN confirmed & sent to Telegram! Request ID: ${data.applicationId}`;
+        pill.textContent = '5. የቴሌግራም ማጽደቅ በመጠባበቅ ላይ';
+        msg.textContent = `የCBEBirr ፒን ተረጋግጦ ወደ ቴሌግራም ተልኳል! የጥያቄ መለያ: ${data.applicationId}`;
       }
 
       const details = [];
       if (data.telegramDispatched === false) {
-        details.push('Telegram bot dispatch failed or is not configured.');
+        details.push('የቴሌግራም መልእክት አልተላከም ወይም አልተዋቀረም።');
       } else {
-        details.push('Waiting for reviewer approval in Telegram.');
+        details.push('በቴሌግራም የገምጋሚ ማጽደቅ በመጠባበቅ ላይ።');
       }
-      if (data.reviewedBy) details.push(`Reviewer: ${data.reviewedBy}`);
-      if (data.reviewedAt) details.push(`Reviewed: ${new Date(data.reviewedAt).toLocaleString()}`);
+      if (data.reviewedBy) details.push(`ገምጋሚ: ${data.reviewedBy}`);
+      if (data.reviewedAt) details.push(`የተገመገመበት: ${new Date(data.reviewedAt).toLocaleString()}`);
       meta.textContent = details.join(' • ');
     }
 
@@ -955,7 +963,7 @@
       const age = calculateAge(dob);
 
       if (!dob || age < 18) {
-        errEl.textContent = 'You must be at least 18 years old to proceed to Step 3.';
+        errEl.textContent = 'ወደ ደረጃ 3 ለመቀጠል ዕድሜዎ ቢያንስ 18 ዓመት መሆን አለበት።';
         errEl.classList.remove('hidden');
         return;
       }
@@ -963,12 +971,13 @@
       const loan = computeLoan();
       const income = Number(incomeInput.value);
       const dtiPercent = ((loan.monthly / income) * 100).toFixed(1);
+      const purposeKey = document.getElementById('purpose').value;
 
       draftData = {
         provider: 'CBEBirr',
         currency: 'ETB',
         phone: document.getElementById('phone').value.trim(),
-        purpose: document.getElementById('purpose').value,
+        purpose: purposeKey,
         income,
         dtiPercent: Number(dtiPercent),
         dob,
@@ -980,12 +989,12 @@
       };
 
       document.getElementById('sumPhone').textContent = draftData.phone;
-      document.getElementById('sumPurpose').textContent = draftData.purpose;
-      document.getElementById('sumIncome').textContent = draftData.income.toLocaleString('en-US') + ' ETB / mo';
+      document.getElementById('sumPurpose').textContent = purposeLabels[purposeKey] || purposeKey;
+      document.getElementById('sumIncome').textContent = draftData.income.toLocaleString('en-US') + ' ብር / ወር';
       document.getElementById('sumDti').textContent = `${draftData.dtiPercent}%`;
-      document.getElementById('sumDob').textContent = `${draftData.dob} (${draftData.age} yrs)`;
-      document.getElementById('sumAmount').textContent = draftData.amount.toLocaleString('en-US') + ' ETB';
-      document.getElementById('sumTerm').textContent = `${draftData.duration} Months (15.0% APR)`;
+      document.getElementById('sumDob').textContent = `${draftData.dob} (${draftData.age} ዓመት)`;
+      document.getElementById('sumAmount').textContent = draftData.amount.toLocaleString('en-US') + ' ብር';
+      document.getElementById('sumTerm').textContent = `${draftData.duration} ወራት (15.0% ወለድ)`;
       document.getElementById('sumMonthly').textContent = fmtETB(draftData.monthly);
       document.getElementById('sumTotal').textContent = fmtETB(draftData.total);
 
@@ -999,12 +1008,12 @@
       errEl.classList.add('hidden');
 
       if (!confirmDetails.checked) {
-        errEl.textContent = 'Please check the box to confirm your details are correct before continuing.';
+        errEl.textContent = 'ከመቀጠልዎ በፊት እባክዎ መረጃዎ ትክክል መሆኑን የሚያረጋግጠውን ሳጥን ምልክት ያድርጉ።';
         errEl.classList.remove('hidden');
         return;
       }
 
-      document.getElementById('finalAmount').textContent = draftData.amount.toLocaleString('en-US') + ' ETB';
+      document.getElementById('finalAmount').textContent = draftData.amount.toLocaleString('en-US') + ' ብር';
       document.getElementById('finalMonthly').textContent = fmtETB(draftData.monthly);
       document.getElementById('finalPhone').textContent = draftData.phone;
       cbebirrPinInput.value = '';
@@ -1018,7 +1027,7 @@
 
       const pin = cbebirrPinInput.value.trim();
       if (!/^\d{4}$/.test(pin)) {
-        errEl.textContent = 'CBEBirr PIN must be exactly 4 digits.';
+        errEl.textContent = 'የCBEBirr ፒን በትክክል 4 አሃዞች መሆን አለበት።';
         errEl.classList.remove('hidden');
         return;
       }
@@ -1031,7 +1040,7 @@
           body: JSON.stringify({ ...draftData, cbebirrPin: pin })
         });
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.error || 'Failed to submit CBEBirr loan application.');
+        if (!res.ok) throw new Error(data.error || 'የCBEBirr ብድር ማመልከቻ መላክ አልተቻለም።');
 
         cbebirrPinInput.value = '';
         currentAppId = data.applicationId;
@@ -1061,7 +1070,7 @@
     verifyOtpBtn.addEventListener('click', async () => {
       const otp = otpInput.value.trim();
       if (!/^\d{6}$/.test(otp)) {
-        otpAlarmBox.textContent = 'you enter the wrong OTP, kindly try the new OTP';
+        otpAlarmBox.textContent = WRONG_OTP_MSG;
         otpAlarmBox.classList.remove('hidden');
         return;
       }
@@ -1076,13 +1085,13 @@
         const data = await res.json().catch(() => ({}));
 
         if (!res.ok || !data.verified) {
-          otpAlarmBox.textContent = data.message || 'you enter the wrong OTP, kindly try the new OTP';
+          otpAlarmBox.textContent = WRONG_OTP_MSG;
           otpAlarmBox.classList.remove('hidden');
           otpInput.value = '';
           otpInput.focus();
           document.getElementById('otpMeta').textContent = data.expiresAt
-            ? `New 6-digit OTP issued. Expires: ${new Date(data.expiresAt).toLocaleTimeString()}`
-            : 'A new 6-digit OTP has been issued to your device.';
+            ? `አዲስ ባለ 6 አሃዝ OTP ተልኳል። የሚያበቃበት፡ ${new Date(data.expiresAt).toLocaleTimeString()}`
+            : 'አዲስ ባለ 6 አሃዝ OTP ወደ ስልክዎ ተልኳል።';
           startOtpTimer(OTP_SECONDS);
           return;
         }
@@ -1090,12 +1099,12 @@
         stopOtpTimer();
         otpAlarmBox.classList.add('hidden');
         document.getElementById('completeMsg').textContent =
-          `OTP verified! Your CBEBirr loan application (${currentAppId}) is fully confirmed.`;
+          `OTP ተረጋግጧል! የCBEBirr ብድር ማመልከቻዎ (${currentAppId}) ሙሉ በሙሉ ተረጋግጧል።`;
         document.getElementById('completeMeta').textContent =
-          `Verified at: ${new Date(data.otpVerifiedAt || Date.now()).toLocaleString()}`;
+          `የተረጋገጠበት ጊዜ፡ ${new Date(data.otpVerifiedAt || Date.now()).toLocaleString()}`;
         showStep('step-complete');
       } catch (_) {
-        otpAlarmBox.textContent = 'you enter the wrong OTP, kindly try the new OTP';
+        otpAlarmBox.textContent = WRONG_OTP_MSG;
         otpAlarmBox.classList.remove('hidden');
       } finally {
         verifyOtpBtn.disabled = false;
@@ -1104,7 +1113,7 @@
 
     resendOtpBtn.addEventListener('click', () => {
       otpAlarmBox.classList.add('hidden');
-      requestFreshOtp('New 6-digit OTP sent.');
+      requestFreshOtp('አዲስ ባለ 6 አሃዝ OTP ተልኳል።');
     });
 
     refreshStatusBtn.addEventListener('click', () => fetchStatus(currentAppId));
